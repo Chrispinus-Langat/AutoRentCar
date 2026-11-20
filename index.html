@@ -1,1394 +1,155 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>AutoRent Kenya – Car Rental Management</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>AutoRent Kenya – Fleet Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;}
-
-:root {
-  --bg:       #0c0d10;
-  --surface:  #13151a;
-  --surface2: #1a1d24;
-  --surface3: #21252f;
-  --border:   rgba(255,255,255,0.07);
-  --border2:  rgba(255,255,255,0.12);
-  --gold:     #c9a84c;
-  --gold2:    #f0cc6e;
-  --silver:   #8a9bb0;
-  --blue:     #3b82f6;
-  --cyan:     #06b6d4;
-  --text:     #e8edf5;
-  --muted:    #5a6578;
-  --success:  #10b981;
-  --warning:  #f59e0b;
-  --danger:   #ef4444;
-  --radius:   14px;
-}
-
-body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
-
-/* Road texture background */
-body::before{
-  content:'';position:fixed;inset:0;
-  background:
-    radial-gradient(ellipse 80% 50% at 70% 20%, rgba(201,168,76,0.04) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 10% 80%, rgba(59,130,246,0.04) 0%, transparent 60%);
-  pointer-events:none;z-index:0;
-}
-body::after{
-  content:'';position:fixed;inset:0;
-  background-image:repeating-linear-gradient(
-    0deg,transparent,transparent 39px,rgba(255,255,255,0.012) 39px,rgba(255,255,255,0.012) 40px
-  ),repeating-linear-gradient(
-    90deg,transparent,transparent 39px,rgba(255,255,255,0.012) 39px,rgba(255,255,255,0.012) 40px
-  );
-  pointer-events:none;z-index:0;
-}
-
-/* ── SIDEBAR ──────────────────────────────── */
-#sidebar{
-  position:fixed;left:0;top:0;bottom:0;width:256px;
-  background:var(--surface);
-  border-right:1px solid var(--border);
-  z-index:100;display:flex;flex-direction:column;
-  transition:transform .35s cubic-bezier(.4,0,.2,1);
-}
-#sidebar.hidden{transform:translateX(-100%);}
-
-.logo-area{
-  padding:28px 22px 24px;
-  border-bottom:1px solid var(--border);
-  display:flex;align-items:center;gap:14px;
-}
-.logo-icon{
-  width:42px;height:42px;border-radius:12px;
-  background:linear-gradient(135deg,#c9a84c,#f0cc6e);
-  display:flex;align-items:center;justify-content:center;
-  font-family:'Cinzel',serif;font-weight:900;font-size:17px;color:#0c0d10;
-  box-shadow:0 0 24px rgba(201,168,76,.35);flex-shrink:0;
-}
-.logo-text{font-family:'Cinzel',serif;font-weight:700;font-size:14px;line-height:1.25;color:var(--text);}
-.logo-sub{font-size:10px;color:var(--gold);font-family:'Outfit',sans-serif;font-weight:500;letter-spacing:.06em;text-transform:uppercase;}
-
-.nav-section-label{
-  font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--muted);padding:14px 22px 5px;
-}
-.nav-item{
-  display:flex;align-items:center;gap:11px;
-  padding:10px 14px;margin:2px 8px;
-  border-radius:10px;cursor:pointer;
-  color:var(--muted);font-size:13.5px;font-weight:500;
-  transition:all .2s;position:relative;overflow:hidden;
-}
-.nav-item::before{content:'';position:absolute;inset:0;border-radius:10px;
-  background:linear-gradient(135deg,rgba(201,168,76,.12),rgba(240,204,110,.06));
-  opacity:0;transition:opacity .2s;}
-.nav-item:hover{color:var(--text);}
-.nav-item:hover::before{opacity:1;}
-.nav-item.active{color:var(--gold);}
-.nav-item.active::before{opacity:1;}
-.nav-item.active .nav-ic{color:var(--gold);}
-.nav-ic{width:17px;height:17px;flex-shrink:0;position:relative;z-index:1;transition:color .2s;}
-.nav-lbl{position:relative;z-index:1;}
-.nav-badge{
-  margin-left:auto;background:var(--danger);color:#fff;
-  font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;
-  position:relative;z-index:1;animation:blink 2s infinite;
-}
-@keyframes blink{0%,100%{opacity:1;}50%{opacity:.65;}}
-
-.sidebar-footer{
-  padding:16px;border-top:1px solid var(--border);margin-top:auto;
-}
-.avatar{
-  width:34px;height:34px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  font-size:12px;font-weight:700;font-family:'Cinzel',serif;flex-shrink:0;
-}
-
-/* ── TOPBAR ───────────────────────────────── */
-#main{margin-left:256px;min-height:100vh;position:relative;z-index:1;transition:margin-left .35s cubic-bezier(.4,0,.2,1);}
-#main.full{margin-left:0;}
-
-.topbar{
-  position:sticky;top:0;z-index:50;
-  background:rgba(12,13,16,.85);backdrop-filter:blur(20px);
-  border-bottom:1px solid var(--border);
-  padding:13px 28px;display:flex;align-items:center;gap:14px;
-}
-.search-wrap{
-  flex:1;max-width:340px;
-  display:flex;align-items:center;gap:9px;
-  background:var(--surface2);border:1px solid var(--border);
-  border-radius:10px;padding:8px 14px;transition:all .2s;
-}
-.search-wrap:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.1);}
-.search-wrap input{background:none;border:none;outline:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:13.5px;width:100%;}
-.search-wrap input::placeholder{color:var(--muted);}
-
-/* ── BUTTONS ──────────────────────────────── */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .22s;border:none;outline:none;}
-.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0c0d10;box-shadow:0 4px 16px rgba(201,168,76,.3);}
-.btn-gold:hover{transform:translateY(-1px);box-shadow:0 7px 24px rgba(201,168,76,.42);}
-.btn-gold:active{transform:translateY(0);}
-.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
-.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
-.btn-danger{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.2);}
-.btn-danger:hover{background:rgba(239,68,68,.2);}
-.btn-success{background:linear-gradient(135deg,var(--success),#059669);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,.3);width:100%;padding:13px;font-size:14px;border-radius:12px;}
-.btn-success:hover{transform:translateY(-1px);box-shadow:0 7px 24px rgba(16,185,129,.42);}
-
-/* ── CARDS ────────────────────────────────── */
-.card{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--radius);padding:22px;position:relative;overflow:hidden;
-  transition:all .3s cubic-bezier(.4,0,.2,1);
-}
-.card:hover{border-color:rgba(201,168,76,.18);transform:translateY(-2px);
-  box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 30px rgba(201,168,76,.04);}
-.card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(201,168,76,.25),transparent);
-  opacity:0;transition:opacity .3s;}
-.card:hover::after{opacity:1;}
-
-/* Metric cards */
-.metric-card{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--radius);padding:22px;position:relative;overflow:hidden;
-  cursor:pointer;transition:all .3s cubic-bezier(.4,0,.2,1);
-}
-.metric-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px rgba(0,0,0,.5);}
-.metric-card .glow{
-  position:absolute;top:-40px;right:-40px;width:120px;height:120px;
-  border-radius:50%;filter:blur(40px);opacity:.35;pointer-events:none;
-}
-.metric-val{font-family:'Cinzel',serif;font-size:26px;font-weight:700;line-height:1;margin:10px 0 4px;letter-spacing:-.3px;}
-.metric-lbl{font-size:12px;color:var(--muted);font-weight:400;}
-.metric-chg{font-size:12px;font-weight:600;margin-top:12px;display:flex;align-items:center;gap:4px;}
-.icon-box{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-
-/* ── TABLE ────────────────────────────────── */
-.tbl{width:100%;border-collapse:separate;border-spacing:0;}
-.tbl thead th{
-  font-family:'Cinzel',serif;font-size:10px;font-weight:600;
-  text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
-  padding:12px 16px;text-align:left;border-bottom:1px solid var(--border);
-}
-.tbl tbody tr{transition:background .15s;cursor:pointer;}
-.tbl tbody tr:hover td{background:var(--surface2);}
-.tbl tbody td{padding:11px 16px;font-size:13px;border-bottom:1px solid var(--border);transition:background .15s;}
-.tbl tbody tr:last-child td{border-bottom:none;}
-.tbl tbody tr{animation:rowIn .4s ease backwards;}
-@keyframes rowIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
-
-/* ── PILLS ────────────────────────────────── */
-.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600;}
-.pill-gold{background:rgba(201,168,76,.12);color:var(--gold);}
-.pill-green{background:rgba(16,185,129,.12);color:var(--success);}
-.pill-red{background:rgba(239,68,68,.12);color:var(--danger);}
-.pill-yellow{background:rgba(245,158,11,.12);color:var(--warning);}
-.pill-blue{background:rgba(59,130,246,.12);color:var(--blue);}
-.pill-silver{background:rgba(138,155,176,.12);color:var(--silver);}
-
-/* ── PAGES ────────────────────────────────── */
-.page{display:none;animation:pageIn .4s ease;}
-.page.active{display:block;}
-@keyframes pageIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
-
-/* ── VEHICLE CARDS ────────────────────────── */
-.vehicle-card{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--radius);overflow:hidden;cursor:pointer;
-  transition:all .3s cubic-bezier(.4,0,.2,1);
-}
-.vehicle-card:hover{border-color:rgba(201,168,76,.3);transform:translateY(-4px);
-  box-shadow:0 20px 44px rgba(0,0,0,.5),0 0 30px rgba(201,168,76,.06);}
-.vehicle-thumb{
-  height:130px;display:flex;align-items:center;justify-content:center;
-  font-size:64px;background:var(--surface2);position:relative;overflow:hidden;
-}
-.vehicle-thumb::after{
-  content:'';position:absolute;bottom:0;left:0;right:0;height:40px;
-  background:linear-gradient(to top,var(--surface),transparent);
-}
-.vehicle-status-dot{
-  position:absolute;top:10px;right:10px;z-index:2;
-  width:10px;height:10px;border-radius:50%;
-  box-shadow:0 0 8px currentColor;
-}
-
-/* ── INPUT ────────────────────────────────── */
-.inp{
-  width:100%;background:var(--surface2);border:1px solid var(--border);
-  border-radius:10px;padding:10px 14px;color:var(--text);
-  font-family:'Outfit',sans-serif;font-size:13.5px;outline:none;transition:all .2s;
-}
-.inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.1);}
-.inp::placeholder{color:var(--muted);}
-select.inp{appearance:none;cursor:pointer;}
-.form-label{font-size:11.5px;color:var(--muted);display:block;margin-bottom:4px;font-weight:500;}
-
-/* ── MODAL ────────────────────────────────── */
-.overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);
-  z-index:200;display:flex;align-items:center;justify-content:center;
-  opacity:0;pointer-events:none;transition:opacity .3s;
-}
-.overlay.open{opacity:1;pointer-events:all;}
-.modal{
-  background:var(--surface);border:1px solid var(--border2);
-  border-radius:18px;padding:32px;width:92%;max-width:560px;max-height:90vh;overflow-y:auto;
-  transform:scale(.94) translateY(20px);transition:all .3s cubic-bezier(.4,0,.2,1);
-  position:relative;
-}
-.overlay.open .modal{transform:scale(1) translateY(0);}
-.modal::-webkit-scrollbar{width:4px;}
-.modal::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
-
-/* ── TOASTS ───────────────────────────────── */
-#toasts{position:fixed;top:18px;right:18px;z-index:999;display:flex;flex-direction:column;gap:8px;}
-.toast{
-  background:var(--surface);border:1px solid var(--border2);
-  border-radius:12px;padding:12px 16px;min-width:280px;
-  display:flex;align-items:center;gap:10px;font-size:13px;
-  box-shadow:0 20px 44px rgba(0,0,0,.5);
-  animation:toastIn .4s cubic-bezier(.4,0,.2,1);cursor:pointer;
-}
-@keyframes toastIn{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
-.toast.out{animation:toastOut .3s ease forwards;}
-@keyframes toastOut{to{opacity:0;transform:translateX(40px) scale(.9);}}
-
-/* ── BOOKING TIMELINE ─────────────────────── */
-.timeline-step{display:flex;align-items:flex-start;gap:14px;padding-bottom:22px;position:relative;}
-.timeline-step::before{content:'';position:absolute;left:15px;top:32px;bottom:0;width:1px;background:var(--border);}
-.timeline-step:last-child::before{display:none;}
-.step-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
-
-/* ── SPARKLINE ────────────────────────────── */
-.spark-bar{flex:1;display:flex;align-items:flex-end;gap:4px;}
-.s-bar{
-  flex:1;background:linear-gradient(to top,var(--gold),var(--gold2));
-  border-radius:3px 3px 0 0;opacity:.65;transition:all .55s cubic-bezier(.4,0,.2,1);cursor:pointer;
-  min-height:4px;
-}
-.s-bar:hover{opacity:1;transform:scaleY(1.06);transform-origin:bottom;}
-
-/* ── SCROLLBAR ────────────────────────────── */
-::-webkit-scrollbar{width:5px;}
-::-webkit-scrollbar-track{background:transparent;}
-::-webkit-scrollbar-thumb{background:var(--border2);border-radius:5px;}
-::-webkit-scrollbar-thumb:hover{background:var(--muted);}
-
-/* ── AVAILABILITY BADGE ───────────────────── */
-.avail-ring{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;
-}
-
-/* ── CAR SVG ILLUSTRATION ─────────────────── */
-.car-emoji{font-size:60px;filter:drop-shadow(0 8px 20px rgba(201,168,76,.25));transition:transform .3s;}
-.vehicle-card:hover .car-emoji{transform:scale(1.08);}
-
-/* ── STATS ROW ────────────────────────────── */
-.stat-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
-.stat-row:last-child{border-bottom:none;}
-
-/* ── DONUT ────────────────────────────────── */
-.donut-seg{cursor:pointer;transition:all .3s;}
-.donut-seg:hover{opacity:.75;}
-
-/* ── PROGRESS BAR ─────────────────────────── */
-.prog-bar{height:6px;background:var(--surface3);border-radius:6px;overflow:hidden;margin-top:5px;}
-.prog-fill{height:100%;border-radius:6px;transition:width .7s cubic-bezier(.4,0,.2,1);}
-
-/* ── MOBILE OVERLAY ───────────────────────── */
-#mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;}
-
-/* ── RESPONSIVE ───────────────────────────── */
-@media(max-width:860px){
-  #sidebar{transform:translateX(-100%);}
-  #sidebar.mob-open{transform:translateX(0);}
-  #main{margin-left:0!important;}
-  .metrics-grid{grid-template-columns:repeat(2,1fr)!important;}
-  .two-col{grid-template-columns:1fr!important;}
-  .three-col{grid-template-columns:repeat(2,1fr)!important;}
-}
-@media(max-width:500px){
-  .metrics-grid{grid-template-columns:1fr!important;}
-  .three-col{grid-template-columns:1fr!important;}
-}
-
-/* fade in page load */
-.page.active > *{animation:fadeUp .45s ease backwards;}
-.page.active > *:nth-child(1){animation-delay:.04s;}
-.page.active > *:nth-child(2){animation-delay:.09s;}
-.page.active > *:nth-child(3){animation-delay:.14s;}
-.page.active > *:nth-child(4){animation-delay:.19s;}
-@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
-
-/* Gold divider */
-.gold-line{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:0;}
-</style>
-</head>
-<body>
-
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f4f7;--s1:#fff;--s2:#eceef3;--bd:rgba(20,24,40,.11);--tx:#171b27;--mu:#667086;--gold:#9a7416;--gd:#c9a84c;--ok:#0b8f62;--wn:#b87403;--er:#d1303f;--bl:#2862d6;--sh:0 6px 24px rgba(20,24,40,.07)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0e12;--s1:#15171d;--s2:#1e212a;--bd:rgba(255,255,255,.09);--tx:#e9edf4;--mu:#8a95a9;--gold:#dcb961;--gd:#f0cc6e;--ok:#34d399;--wn:#fbbf24;--er:#f87171;--bl:#6aa6fb;--sh:0 10px 34px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--bg:#0d0e12;--s1:#15171d;--s2:#1e212a;--bd:rgba(255,255,255,.09);--tx:#e9edf4;--mu:#8a95a9;--gold:#dcb961;--gd:#f0cc6e;--ok:#34d399;--wn:#fbbf24;--er:#f87171;--bl:#6aa6fb;--sh:0 10px 34px rgba(0,0,0,.45)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:13.5px;line-height:1.5;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.side{position:fixed;left:0;top:env(safe-area-inset-top,0px);bottom:0;width:236px;background:var(--s1);border-right:1px solid var(--bd);z-index:40;display:flex;flex-direction:column;padding:22px 12px;transition:transform .3s}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 22px;font-weight:800;font-size:15px;letter-spacing:-.2px}
+.brand b{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--gd),var(--gold));color:#111;display:grid;place-items:center;font-size:14px}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--mu)}
+.nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--mu);font-weight:600;cursor:pointer;border:0;background:none;width:100%;font:inherit;font-weight:600;text-align:left}
+.nav:hover{color:var(--tx);background:var(--s2)}.nav.on{color:var(--gold);background:color-mix(in srgb,var(--gd) 15%,transparent)}
+.nav em{margin-left:auto;font-style:normal;background:var(--er);color:#fff;border-radius:20px;font-size:10px;padding:0 7px;font-weight:700}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px 8px 0;border-top:1px solid var(--bd)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;background:color-mix(in srgb,var(--gd) 25%,transparent);color:var(--gold)}
+main{margin-left:236px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);padding:12px 26px;display:flex;gap:10px;align-items:center}
+.srch{flex:1;max-width:360px;display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:0 12px;color:var(--mu)}
+.srch input{border:0;background:none;outline:0;padding:9px 0;color:var(--tx);font:inherit;width:100%}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;font-size:12.5px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--gd)}.btn:focus-visible,.nav:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+.gold{background:linear-gradient(135deg,var(--gd),var(--gold));color:#14110a;border-color:transparent}.gold:hover{filter:brightness(1.06)}
+.sm{padding:5px 10px;font-size:11.5px}
+.pg{padding:26px;max-width:1280px}h1{font-size:23px;font-weight:800;letter-spacing:-.4px}.mu{color:var(--mu)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:var(--sh)}
+.kpi b{display:block;font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin:6px 0 2px}.kpi.hero{border-color:var(--gd);background:linear-gradient(160deg,color-mix(in srgb,var(--gd) 14%,var(--s1)),var(--s1))}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-bottom:14px}
+h3{font-size:14px;font-weight:700;margin-bottom:12px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11.5px;color:var(--mu);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--s2)}
+.p{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.ok{--c:var(--ok)}.wn{--c:var(--wn)}.er{--c:var(--er)}.bl{--c:var(--bl)}.go{--c:var(--gold)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.chip{border:1px solid var(--bd);background:var(--s1);color:var(--mu);border-radius:20px;padding:5px 13px;font:inherit;font-weight:600;font-size:12px;cursor:pointer}.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.vc{display:flex;flex-direction:column;gap:10px}.vc .em{font-size:44px;line-height:1;background:var(--s2);border-radius:12px;height:92px;display:grid;place-items:center}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:7px;border-radius:7px;background:var(--s2);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gd));border-radius:7px}
+.al{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--bd);font-size:12.5px}.al:last-child{border:0}
+.ov{position:fixed;inset:0;background:rgba(5,6,10,.6);backdrop-filter:blur(4px);z-index:60;display:none;place-items:center;padding:16px}.ov.open{display:grid}
+.md{background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:24px;width:100%;max-width:520px;max-height:92vh;overflow:auto;animation:pop .2s ease}@keyframes pop{from{transform:scale(.96);opacity:0}}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}label{font-size:11.5px;font-weight:600;color:var(--mu);display:block}
+input,select{width:100%;margin-top:4px;background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:9px 11px;color:var(--tx);font:inherit}
+.sum{background:var(--s2);border-radius:10px;padding:12px;font-size:12.5px;min-height:44px}.sum div{display:flex;justify-content:space-between;padding:2px 0}.sum .t{border-top:1px solid var(--bd);margin-top:5px;padding-top:7px;font-weight:800;font-size:14px}
+.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#toasts{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;display:grid;gap:8px}.ts{background:var(--tx);color:var(--bg);padding:11px 16px;border-radius:11px;font-weight:600;box-shadow:var(--sh);animation:pop .25s}
+.mb{display:none}.empty{padding:30px;text-align:center;color:var(--mu)}
+@media(max-width:900px){.side{transform:translateX(-100%)}.side.open{transform:none}main{margin-left:0}.cols{grid-template-columns:1fr}.mb{display:inline-flex}.pg{padding:16px}.top{padding:10px 14px}.nt{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="dash" viewBox="0 0 24 24"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></symbol>
+<symbol id="car" viewBox="0 0 24 24"><path d="M5 17H3v-5l2-5h14l2 5v5h-2M3 12h18M7 17a2 2 0 104 0M13 17a2 2 0 104 0"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 010 8M22 21c0-3-2-5-4-6"/></symbol>
+<symbol id="card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol></defs></svg>
+<nav class="side" id="side"><div class="brand"><b>AR</b><div>AutoRent<small>Kenya fleet manager</small></div></div><div id="nav"></div>
+<div class="me"><div class="av">DM</div><div><b>Daniel Mwangi</b><div class="mu" style="font-size:11px">Administrator</div></div></div></nav>
+<main><div class="top"><button class="btn mb" onclick="$('#side').classList.toggle('open')" aria-label="Menu"><svg class="i"><use href="#menu"/></svg></button>
+<div class="srch"><svg class="i"><use href="#search"/></svg><input id="q" placeholder="Search this page…" oninput="sq()"/></div>
+<div style="margin-left:auto;display:flex;gap:8px"><button class="btn" onclick="theme()" aria-label="Toggle theme"><svg class="i"><use href="#sun"/></svg></button>
+<button class="btn gold" onclick="bookM()"><svg class="i"><use href="#plus"/></svg><span class="nt">New booking</span></button></div></div>
+<div id="app"></div></main>
+<div class="ov" id="ov"><div class="md"><h3 id="mt" style="font-size:17px;margin:0"></h3><div id="mb"></div><div class="ft"><button class="btn" onclick="X()">Cancel</button><button class="btn gold" id="mo"></button></div></div></div>
 <div id="toasts"></div>
-
-<!-- ═══════════════════════════════════════════
-     SIDEBAR
-═══════════════════════════════════════════ -->
-<nav id="sidebar">
-  <div class="logo-area">
-    <div class="logo-icon">AR</div>
-    <div>
-      <div class="logo-text">AutoRent</div>
-      <div class="logo-sub">Kenya Fleet</div>
-    </div>
-  </div>
-
-  <div style="flex:1;overflow-y:auto;padding-bottom:8px;">
-    <div class="nav-section-label">Operations</div>
-    <div class="nav-item active" onclick="go('dashboard',this)"><i data-lucide="layout-dashboard" class="nav-ic"></i><span class="nav-lbl">Dashboard</span></div>
-    <div class="nav-item" onclick="go('bookings',this)"><i data-lucide="calendar-check" class="nav-ic"></i><span class="nav-lbl">Bookings</span><span class="nav-badge">4</span></div>
-    <div class="nav-item" onclick="go('fleet',this)"><i data-lucide="car" class="nav-ic"></i><span class="nav-lbl">Fleet</span></div>
-    <div class="nav-item" onclick="go('returns',this)"><i data-lucide="rotate-ccw" class="nav-ic"></i><span class="nav-lbl">Returns</span><span class="nav-badge">2</span></div>
-
-    <div class="nav-section-label">Business</div>
-    <div class="nav-item" onclick="go('customers',this)"><i data-lucide="users" class="nav-ic"></i><span class="nav-lbl">Customers</span></div>
-    <div class="nav-item" onclick="go('payments',this)"><i data-lucide="credit-card" class="nav-ic"></i><span class="nav-lbl">Payments</span></div>
-    <div class="nav-item" onclick="go('reports',this)"><i data-lucide="bar-chart-2" class="nav-ic"></i><span class="nav-lbl">Reports</span></div>
-
-    <div class="nav-section-label">System</div>
-    <div class="nav-item" onclick="go('settings',this)"><i data-lucide="settings" class="nav-ic"></i><span class="nav-lbl">Settings</span></div>
-  </div>
-
-  <div class="sidebar-footer">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div class="avatar" style="background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0c0d10;">DM</div>
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:600;">Daniel Mwangi</div>
-        <div style="font-size:11px;color:var(--gold);">Administrator</div>
-      </div>
-      <i data-lucide="log-out" style="width:15px;height:15px;color:var(--muted);cursor:pointer;" onclick="toast('Logged out','info')"></i>
-    </div>
-  </div>
-</nav>
-
-<div id="mob-overlay" onclick="closeMob()"></div>
-
-<!-- ═══════════════════════════════════════════
-     MAIN
-═══════════════════════════════════════════ -->
-<div id="main">
-
-  <!-- TOPBAR -->
-  <div class="topbar">
-    <button class="btn btn-ghost" style="padding:8px;" onclick="toggleSidebar()">
-      <i data-lucide="menu" style="width:18px;height:18px;"></i>
-    </button>
-    <div class="search-wrap">
-      <i data-lucide="search" style="width:15px;height:15px;color:var(--muted);flex-shrink:0;"></i>
-      <input type="text" placeholder="Search vehicles, bookings, customers…"/>
-    </div>
-    <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
-      <div style="position:relative;cursor:pointer;" onclick="toast('2 vehicles need servicing','warning')">
-        <i data-lucide="bell" style="width:20px;height:20px;color:var(--muted);"></i>
-        <span style="position:absolute;top:0;right:0;width:8px;height:8px;background:var(--danger);border-radius:50%;animation:blink 2s infinite;"></span>
-      </div>
-      <button class="btn btn-gold" style="font-size:12px;padding:7px 14px;" onclick="openModal('newBookingModal')">
-        <i data-lucide="plus" style="width:14px;height:14px;"></i> New Booking
-      </button>
-      <div class="avatar" style="background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0c0d10;cursor:pointer;">DM</div>
-    </div>
-  </div>
-
-<!-- ════════════════════════════════
-     PAGE: DASHBOARD
-════════════════════════════════ -->
-<div class="page active" id="page-dashboard" style="padding:28px;">
-
-  <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
-    <div>
-      <div style="font-size:11px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-bottom:4px;">Thursday, 26 March 2026</div>
-      <h1 style="font-family:'Cinzel',serif;font-size:26px;font-weight:700;letter-spacing:-.3px;">Fleet Overview</h1>
-      <p style="color:var(--muted);font-size:13px;margin-top:3px;">AutoRent Kenya · Nairobi HQ</p>
-    </div>
-    <div style="display:flex;gap:10px;">
-      <button class="btn btn-ghost" style="font-size:12px;" onclick="go('reports',document.querySelector('[onclick*=reports]'))"><i data-lucide="download" style="width:13px;height:13px;"></i> Export</button>
-      <button class="btn btn-gold" style="font-size:12px;" onclick="go('fleet',document.querySelector('[onclick*=fleet]'))"><i data-lucide="car" style="width:13px;height:13px;"></i> View Fleet</button>
-    </div>
-  </div>
-
-  <!-- Metrics -->
-  <div class="metrics-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;">
-    <div class="metric-card">
-      <div class="glow" style="background:#c9a84c;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div class="icon-box" style="background:rgba(201,168,76,.1);"><i data-lucide="car" style="width:20px;height:20px;color:var(--gold);"></i></div>
-        <span class="pill pill-gold">Fleet</span>
-      </div>
-      <div class="metric-val">20</div>
-      <div class="metric-lbl">Total Vehicles</div>
-      <div class="metric-chg" style="color:var(--muted);"><i data-lucide="info" style="width:11px;height:11px;"></i> 5 categories</div>
-    </div>
-
-    <div class="metric-card" onclick="go('fleet',document.querySelector('[onclick*=fleet]'))">
-      <div class="glow" style="background:#10b981;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div class="icon-box" style="background:rgba(16,185,129,.1);"><i data-lucide="check-circle" style="width:20px;height:20px;color:var(--success);"></i></div>
-        <span class="pill pill-green">Ready</span>
-      </div>
-      <div class="metric-val" style="color:var(--success);">12</div>
-      <div class="metric-lbl">Available Now</div>
-      <div class="metric-chg" style="color:var(--success);"><i data-lucide="arrow-up-right" style="width:11px;height:11px;"></i> 60% availability</div>
-    </div>
-
-    <div class="metric-card" onclick="go('bookings',document.querySelector('[onclick*=bookings]'))">
-      <div class="glow" style="background:#3b82f6;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div class="icon-box" style="background:rgba(59,130,246,.1);"><i data-lucide="calendar" style="width:20px;height:20px;color:var(--blue);"></i></div>
-        <span class="pill pill-blue">Active</span>
-      </div>
-      <div class="metric-val" style="color:var(--blue);">6</div>
-      <div class="metric-lbl">Active Rentals</div>
-      <div class="metric-chg" style="color:var(--blue);"><i data-lucide="clock" style="width:11px;height:11px;"></i> 2 return today</div>
-    </div>
-
-    <div class="metric-card">
-      <div class="glow" style="background:#c9a84c;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div class="icon-box" style="background:rgba(201,168,76,.1);"><i data-lucide="trending-up" style="width:20px;height:20px;color:var(--gold);"></i></div>
-        <span class="pill pill-gold">↑ 18%</span>
-      </div>
-      <div class="metric-val">KES 842K</div>
-      <div class="metric-lbl">Monthly Revenue</div>
-      <div class="metric-chg" style="color:var(--success);"><i data-lucide="arrow-up-right" style="width:11px;height:11px;"></i> Target: KES 1M</div>
-    </div>
-  </div>
-
-  <!-- Second metrics row -->
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;" class="three-col">
-    <div class="metric-card">
-      <div class="glow" style="background:#ef4444;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div class="icon-box" style="background:rgba(239,68,68,.1);"><i data-lucide="alert-triangle" style="width:20px;height:20px;color:var(--danger);"></i></div>
-        <span class="pill pill-red">Urgent</span>
-      </div>
-      <div class="metric-val" style="color:var(--danger);font-size:32px;">2</div>
-      <div class="metric-lbl">Overdue Returns</div>
-    </div>
-    <div class="metric-card">
-      <div class="glow" style="background:#f59e0b;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div class="icon-box" style="background:rgba(245,158,11,.1);"><i data-lucide="wrench" style="width:20px;height:20px;color:var(--warning);"></i></div>
-        <span class="pill pill-yellow">Service</span>
-      </div>
-      <div class="metric-val" style="color:var(--warning);font-size:32px;">2</div>
-      <div class="metric-lbl">In Maintenance</div>
-    </div>
-    <div class="metric-card">
-      <div class="glow" style="background:#06b6d4;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div class="icon-box" style="background:rgba(6,182,212,.1);"><i data-lucide="users" style="width:20px;height:20px;color:var(--cyan);"></i></div>
-        <span class="pill" style="background:rgba(6,182,212,.1);color:var(--cyan);">Total</span>
-      </div>
-      <div class="metric-val" style="color:var(--cyan);font-size:32px;">148</div>
-      <div class="metric-lbl">Total Customers</div>
-    </div>
-  </div>
-
-  <!-- Charts + Recent -->
-  <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;margin-bottom:18px;" class="two-col">
-
-    <!-- Revenue chart -->
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
-        <div>
-          <h3 style="font-family:'Cinzel',serif;font-size:14px;font-weight:600;">Revenue Trend</h3>
-          <p style="font-size:11px;color:var(--muted);margin-top:2px;">30-day rolling revenue (KES '000)</p>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-gold" style="font-size:11px;padding:5px 10px;">30D</button>
-          <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;">90D</button>
-        </div>
-      </div>
-      <!-- SVG sparkline -->
-      <svg width="100%" height="130" viewBox="0 0 700 130" preserveAspectRatio="none" style="overflow:visible;">
-        <defs>
-          <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#c9a84c"/>
-            <stop offset="100%" stop-color="#f0cc6e"/>
-          </linearGradient>
-          <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#c9a84c" stop-opacity=".25"/>
-            <stop offset="100%" stop-color="#c9a84c" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <polygon fill="url(#gArea)" points="0,130 0,105 35,95 70,88 105,98 140,72 175,60 210,80 245,50 280,62 315,42 350,55 385,35 420,48 455,28 490,38 525,20 560,32 595,18 630,25 665,15 700,22 700,130"/>
-        <polyline fill="none" stroke="url(#gGold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-          points="0,105 35,95 70,88 105,98 140,72 175,60 210,80 245,50 280,62 315,42 350,55 385,35 420,48 455,28 490,38 525,20 560,32 595,18 630,25 665,15 700,22"/>
-        <circle cx="700" cy="22" r="5" fill="white" stroke="#c9a84c" stroke-width="2.5"/>
-      </svg>
-      <div style="display:grid;grid-template-columns:repeat(7,1fr);margin-top:6px;">
-        <div style="font-size:9px;color:var(--muted);text-align:center;">W1</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">W2</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">W3</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">W4</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">W5</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">W6</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">W7</div>
-      </div>
-    </div>
-
-    <!-- Category donut -->
-    <div class="card">
-      <h3 style="font-family:'Cinzel',serif;font-size:14px;font-weight:600;margin-bottom:14px;">Fleet by Category</h3>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
-        <svg width="130" height="130" viewBox="0 0 130 130">
-          <circle cx="65" cy="65" r="50" fill="none" stroke="var(--surface3)" stroke-width="18"/>
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#c9a84c" stroke-width="18"
-            stroke-dasharray="100 214" stroke-dashoffset="0" class="donut-seg"
-            style="transform:rotate(-90deg);transform-origin:65px 65px;" onmouseover="this.setAttribute('stroke-width','22')" onmouseout="this.setAttribute('stroke-width','18')"/>
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#3b82f6" stroke-width="18"
-            stroke-dasharray="65 249" stroke-dashoffset="-100" class="donut-seg"
-            style="transform:rotate(-90deg);transform-origin:65px 65px;" onmouseover="this.setAttribute('stroke-width','22')" onmouseout="this.setAttribute('stroke-width','18')"/>
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#10b981" stroke-width="18"
-            stroke-dasharray="50 264" stroke-dashoffset="-165" class="donut-seg"
-            style="transform:rotate(-90deg);transform-origin:65px 65px;" onmouseover="this.setAttribute('stroke-width','22')" onmouseout="this.setAttribute('stroke-width','18')"/>
-          <circle cx="65" cy="65" r="50" fill="none" stroke="#8b5cf6" stroke-width="18"
-            stroke-dasharray="30 284" stroke-dashoffset="-215" class="donut-seg"
-            style="transform:rotate(-90deg);transform-origin:65px 65px;" onmouseover="this.setAttribute('stroke-width','22')" onmouseout="this.setAttribute('stroke-width','18')"/>
-          <text x="65" y="62" text-anchor="middle" style="fill:var(--text);font-family:Cinzel,serif;font-size:15px;font-weight:700;">20</text>
-          <text x="65" y="75" text-anchor="middle" style="fill:var(--muted);font-size:9px;">Vehicles</text>
-        </svg>
-        <div style="width:100%;display:flex;flex-direction:column;gap:7px;">
-          <div style="display:flex;justify-content:space-between;font-size:12px;"><div style="display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:2px;background:#c9a84c;"></div>SUV</div><span style="font-weight:600;color:var(--gold);">8 (40%)</span></div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;"><div style="display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:2px;background:#3b82f6;"></div>Sedan</div><span style="font-weight:600;">5 (25%)</span></div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;"><div style="display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:2px;background:#10b981;"></div>Van</div><span style="font-weight:600;">4 (20%)</span></div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;"><div style="display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:2px;background:#8b5cf6;"></div>Luxury</div><span style="font-weight:600;">3 (15%)</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Active Rentals + Alerts -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="two-col">
-    <div class="card" style="padding:0;overflow:hidden;">
-      <div style="padding:18px 20px 14px;display:flex;align-items:center;justify-content:space-between;">
-        <h3 style="font-family:'Cinzel',serif;font-size:14px;font-weight:600;">Active Rentals</h3>
-        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="go('bookings',document.querySelector('[onclick*=bookings]'))">View all</button>
-      </div>
-      <div class="gold-line"></div>
-      <table class="tbl">
-        <thead><tr><th>Vehicle</th><th>Customer</th><th>Return</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr style="animation-delay:.05s"><td><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">🚙</span><div><div style="font-weight:600;font-size:12px;">KCA 456B</div><div style="font-size:10px;color:var(--muted);">Toyota Fortuner</div></div></div></td><td style="font-size:12px;">Wanjiku K.</td><td style="font-size:12px;color:var(--warning);">Today</td><td><span class="pill pill-gold">Rented</span></td></tr>
-          <tr style="animation-delay:.09s"><td><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">🚗</span><div><div style="font-weight:600;font-size:12px;">KBZ 123A</div><div style="font-size:10px;color:var(--muted);">Toyota Corolla</div></div></div></td><td style="font-size:12px;">Otieno M.</td><td style="font-size:12px;">Mar 28</td><td><span class="pill pill-blue">Active</span></td></tr>
-          <tr style="animation-delay:.13s"><td><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">🚐</span><div><div style="font-weight:600;font-size:12px;">KDA 789C</div><div style="font-size:10px;color:var(--muted);">Toyota HiAce</div></div></div></td><td style="font-size:12px;">Fatuma H.</td><td style="font-size:12px;">Apr 01</td><td><span class="pill pill-blue">Active</span></td></tr>
-          <tr style="animation-delay:.17s"><td><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">🛻</span><div><div style="font-weight:600;font-size:12px;">KDB 321D</div><div style="font-size:10px;color:var(--muted);">Land Rover Defender</div></div></div></td><td style="font-size:12px;">Kamau N.</td><td style="font-size:12px;color:var(--danger);">OVERDUE</td><td><span class="pill pill-red">Overdue</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Alerts + Utilization -->
-    <div style="display:flex;flex-direction:column;gap:14px;">
-      <div class="card" style="background:rgba(239,68,68,.05);border-color:rgba(239,68,68,.15);">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-          <i data-lucide="alert-octagon" style="width:16px;height:16px;color:var(--danger);"></i>
-          <h3 style="font-family:'Cinzel',serif;font-size:14px;font-weight:600;color:var(--danger);">Alerts</h3>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;" id="alertsList">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(239,68,68,.06);border-radius:8px;font-size:12px;">
-            <span>🚛 KDB 321D – Overdue 3 days</span><span class="pill pill-red">Action</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(239,68,68,.06);border-radius:8px;font-size:12px;">
-            <span>🚙 KCB 555E – Overdue 1 day</span><span class="pill pill-red">Action</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(245,158,11,.06);border-radius:8px;font-size:12px;">
-            <span>🔧 KCA 456B – Service due Apr 5</span><span class="pill pill-yellow">Soon</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(245,158,11,.06);border-radius:8px;font-size:12px;">
-            <span>🛡️ KDA 789C – Insurance exp Apr 10</span><span class="pill pill-yellow">Renew</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="font-family:'Cinzel',serif;font-size:14px;font-weight:600;margin-bottom:14px;">Utilization Rate</h3>
-        <div id="utilizationList" style="display:flex;flex-direction:column;gap:10px;"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ════════════════════════════════
-     PAGE: FLEET
-════════════════════════════════ -->
-<div class="page" id="page-fleet" style="padding:28px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
-    <div>
-      <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;">Fleet Management</h1>
-      <p style="color:var(--muted);font-size:13px;margin-top:2px;">20 vehicles · 12 available</p>
-    </div>
-    <div style="display:flex;gap:10px;">
-      <button class="btn btn-ghost" style="font-size:12px;"><i data-lucide="filter" style="width:13px;height:13px;"></i> Filter</button>
-      <button class="btn btn-gold" style="font-size:12px;" onclick="openModal('addVehicleModal')"><i data-lucide="plus" style="width:13px;height:13px;"></i> Add Vehicle</button>
-    </div>
-  </div>
-
-  <!-- Filters -->
-  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
-    <div class="search-wrap" style="max-width:260px;"><i data-lucide="search" style="width:15px;height:15px;color:var(--muted);flex-shrink:0;"></i><input type="text" placeholder="Search plate, model…" oninput="filterFleet(this.value)"/></div>
-    <select class="inp" style="width:150px;" onchange="filterFleetCat(this.value)">
-      <option value="">All Categories</option>
-      <option>SUV</option><option>Sedan</option><option>Van</option><option>Minibus</option><option>Luxury</option>
-    </select>
-    <select class="inp" style="width:150px;">
-      <option value="">All Status</option>
-      <option>Available</option><option>Rented</option><option>Maintenance</option>
-    </select>
-  </div>
-
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;" id="fleetGrid"></div>
-</div>
-
-<!-- ════════════════════════════════
-     PAGE: BOOKINGS
-════════════════════════════════ -->
-<div class="page" id="page-bookings" style="padding:28px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
-    <div>
-      <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;">Bookings & Rentals</h1>
-      <p style="color:var(--muted);font-size:13px;margin-top:2px;">15 total · 6 active</p>
-    </div>
-    <button class="btn btn-gold" style="font-size:12px;" onclick="openModal('newBookingModal')"><i data-lucide="plus" style="width:13px;height:13px;"></i> New Booking</button>
-  </div>
-
-  <!-- Tabs -->
-  <div style="display:flex;gap:6px;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:0;">
-    <button id="tab-all" class="btn btn-gold" style="font-size:12px;border-radius:8px 8px 0 0;" onclick="filterBookings('all',this)">All</button>
-    <button id="tab-active" class="btn btn-ghost" style="font-size:12px;border-radius:8px 8px 0 0;" onclick="filterBookings('active',this)">Active</button>
-    <button id="tab-confirmed" class="btn btn-ghost" style="font-size:12px;border-radius:8px 8px 0 0;" onclick="filterBookings('confirmed',this)">Confirmed</button>
-    <button id="tab-overdue" class="btn btn-ghost" style="font-size:12px;border-radius:8px 8px 0 0;color:var(--danger);" onclick="filterBookings('overdue',this)">Overdue</button>
-    <button id="tab-completed" class="btn btn-ghost" style="font-size:12px;border-radius:8px 8px 0 0;" onclick="filterBookings('completed',this)">Completed</button>
-  </div>
-
-  <div class="card" style="padding:0;overflow:hidden;">
-    <table class="tbl">
-      <thead><tr><th>#Ref</th><th>Customer</th><th>Vehicle</th><th>Pickup</th><th>Return</th><th>Days</th><th>Amount</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
-      <tbody id="bookingsTable"></tbody>
-    </table>
-  </div>
-</div>
-
-<!-- ════════════════════════════════
-     PAGE: RETURNS
-════════════════════════════════ -->
-<div class="page" id="page-returns" style="padding:28px;">
-  <div style="margin-bottom:24px;">
-    <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;">Vehicle Returns</h1>
-    <p style="color:var(--muted);font-size:13px;margin-top:2px;">Process returns and record final condition</p>
-  </div>
-
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="two-col">
-    <!-- Due for return today -->
-    <div class="card">
-      <h3 style="font-family:'Cinzel',serif;font-size:14px;margin-bottom:16px;display:flex;align-items:center;gap:8px;"><i data-lucide="calendar-check" style="width:16px;height:16px;color:var(--gold);"></i> Due Today</h3>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div style="padding:14px;background:var(--surface2);border-radius:12px;border:1px solid var(--border);">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:24px;">🚙</span><div><div style="font-weight:600;font-size:13px;">KCA 456B – Toyota Fortuner</div><div style="font-size:11px;color:var(--muted);">Wanjiku Kamau · 5 days</div></div></div>
-            <span class="pill pill-yellow">Due Today</span>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-gold" style="flex:1;font-size:12px;" onclick="openModal('processReturnModal')"><i data-lucide="rotate-ccw" style="width:13px;height:13px;"></i> Process Return</button>
-          </div>
-        </div>
-        <div style="padding:14px;background:var(--surface2);border-radius:12px;border:1px solid rgba(239,68,68,.2);">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:24px;">🛻</span><div><div style="font-weight:600;font-size:13px;">KDB 321D – Land Rover Defender</div><div style="font-size:11px;color:var(--danger);">Kamau Njoroge · OVERDUE 3 days</div></div></div>
-            <span class="pill pill-red">Overdue</span>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-gold" style="flex:1;font-size:12px;" onclick="openModal('processReturnModal')"><i data-lucide="rotate-ccw" style="width:13px;height:13px;"></i> Process Return</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Return form preview -->
-    <div class="card">
-      <h3 style="font-family:'Cinzel',serif;font-size:14px;margin-bottom:16px;display:flex;align-items:center;gap:8px;"><i data-lucide="clipboard-check" style="width:16px;height:16px;color:var(--gold);"></i> Return Checklist</h3>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div><label class="form-label">Actual Return Date & Time</label><input type="datetime-local" class="inp"/></div>
-        <div><label class="form-label">Ending Mileage (km)</label><input type="number" class="inp" placeholder="e.g. 48,250"/></div>
-        <div><label class="form-label">Fuel Level</label>
-          <select class="inp"><option>Full</option><option>3/4</option><option>1/2</option><option>1/4</option><option>Empty</option></select>
-        </div>
-        <div><label class="form-label">Vehicle Condition Notes</label><textarea class="inp" rows="3" placeholder="Note any damages, scratches or issues…" style="resize:none;"></textarea></div>
-        <div style="padding:12px;background:var(--surface2);border-radius:10px;border:1px solid var(--border);">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Extra Charges</div>
-          <div style="display:flex;flex-direction:column;gap:4px;font-size:13px;">
-            <div style="display:flex;justify-content:space-between;"><span>Late Return (3 days)</span><span style="color:var(--danger);">KES +7,500</span></div>
-            <div style="display:flex;justify-content:space-between;"><span>Fuel Top-up</span><span style="color:var(--warning);">KES +2,000</span></div>
-            <div style="display:flex;justify-content:space-between;font-weight:700;padding-top:6px;border-top:1px solid var(--border);"><span>Total Extra</span><span style="color:var(--gold);">KES 9,500</span></div>
-          </div>
-        </div>
-        <button class="btn btn-success" onclick="toast('Return processed successfully!','success')"><i data-lucide="check-circle" style="width:16px;height:16px;"></i> Confirm Return</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ════════════════════════════════
-     PAGE: CUSTOMERS
-════════════════════════════════ -->
-<div class="page" id="page-customers" style="padding:28px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
-    <div>
-      <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;">Customers</h1>
-      <p style="color:var(--muted);font-size:13px;margin-top:2px;">148 registered · 10 sample shown</p>
-    </div>
-    <button class="btn btn-gold" style="font-size:12px;" onclick="openModal('addCustomerModal')"><i data-lucide="user-plus" style="width:13px;height:13px;"></i> Add Customer</button>
-  </div>
-  <div class="card" style="padding:0;overflow:hidden;">
-    <table class="tbl">
-      <thead><tr><th>Customer</th><th>National ID</th><th>Phone</th><th>License #</th><th>License Exp</th><th>Rentals</th><th>Total Spend</th><th>Actions</th></tr></thead>
-      <tbody id="customersTable"></tbody>
-    </table>
-  </div>
-</div>
-
-<!-- ════════════════════════════════
-     PAGE: PAYMENTS
-════════════════════════════════ -->
-<div class="page" id="page-payments" style="padding:28px;">
-  <div style="margin-bottom:24px;">
-    <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;">Payments & Invoicing</h1>
-    <p style="color:var(--muted);font-size:13px;margin-top:2px;">All financial transactions</p>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;" class="three-col">
-    <div class="metric-card"><div class="glow" style="background:#10b981;"></div>
-      <div class="icon-box" style="background:rgba(16,185,129,.1);margin-bottom:10px;"><i data-lucide="trending-up" style="width:20px;height:20px;color:var(--success);"></i></div>
-      <div class="metric-val" style="color:var(--success);">KES 842K</div><div class="metric-lbl">Received This Month</div>
-    </div>
-    <div class="metric-card"><div class="glow" style="background:#f59e0b;"></div>
-      <div class="icon-box" style="background:rgba(245,158,11,.1);margin-bottom:10px;"><i data-lucide="clock" style="width:20px;height:20px;color:var(--warning);"></i></div>
-      <div class="metric-val" style="color:var(--warning);">KES 95K</div><div class="metric-lbl">Pending Payments</div>
-    </div>
-    <div class="metric-card"><div class="glow" style="background:#c9a84c;"></div>
-      <div class="icon-box" style="background:rgba(201,168,76,.1);margin-bottom:10px;"><i data-lucide="shield" style="width:20px;height:20px;color:var(--gold);"></i></div>
-      <div class="metric-val">KES 180K</div><div class="metric-lbl">Deposits Held</div>
-    </div>
-  </div>
-  <div class="card" style="padding:0;overflow:hidden;">
-    <table class="tbl">
-      <thead><tr><th>#</th><th>Booking Ref</th><th>Customer</th><th>Type</th><th>Method</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
-      <tbody id="paymentsTable"></tbody>
-    </table>
-  </div>
-</div>
-
-<!-- ════════════════════════════════
-     PAGE: REPORTS
-════════════════════════════════ -->
-<div class="page" id="page-reports" style="padding:28px;">
-  <div style="margin-bottom:24px;">
-    <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;">Reports & Analytics</h1>
-    <p style="color:var(--muted);font-size:13px;margin-top:2px;">Business intelligence for AutoRent Kenya</p>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;" class="three-col">
-    <div class="metric-card"><div class="glow" style="background:#c9a84c;"></div><div class="metric-val">KES 1.2M</div><div class="metric-lbl">Revenue YTD</div></div>
-    <div class="metric-card"><div class="glow" style="background:#10b981;"></div><div class="metric-val" style="color:var(--success);">73%</div><div class="metric-lbl">Avg Fleet Utilization</div></div>
-    <div class="metric-card"><div class="glow" style="background:#3b82f6;"></div><div class="metric-val" style="color:var(--blue);">4.2d</div><div class="metric-lbl">Avg Rental Duration</div></div>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="two-col">
-    <div class="card">
-      <h3 style="font-family:'Cinzel',serif;font-size:14px;font-weight:600;margin-bottom:16px;">Monthly Revenue Bar</h3>
-      <div style="display:flex;align-items:flex-end;gap:8px;height:100px;" id="monthlyBarRep"></div>
-      <div style="display:grid;grid-template-columns:repeat(6,1fr);margin-top:8px;">
-        <div style="font-size:9px;color:var(--muted);text-align:center;">Jul</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">Aug</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">Sep</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">Oct</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">Nov</div>
-        <div style="font-size:9px;color:var(--muted);text-align:center;">Dec</div>
-      </div>
-    </div>
-    <div class="card">
-      <h3 style="font-family:'Cinzel',serif;font-size:14px;font-weight:600;margin-bottom:16px;">Most Rented Vehicles</h3>
-      <div id="topVehiclesRep" style="display:flex;flex-direction:column;gap:10px;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ════════════════════════════════
-     PAGE: SETTINGS
-════════════════════════════════ -->
-<div class="page" id="page-settings" style="padding:28px;">
-  <div style="margin-bottom:24px;">
-    <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;">Settings</h1>
-    <p style="color:var(--muted);font-size:13px;margin-top:2px;">Configure AutoRent Kenya</p>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" class="two-col">
-    <div class="card">
-      <h3 style="font-family:'Cinzel',serif;font-size:14px;margin-bottom:18px;display:flex;align-items:center;gap:8px;"><i data-lucide="building" style="width:15px;height:15px;color:var(--gold);"></i> Company Information</h3>
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <div><label class="form-label">Company Name</label><input class="inp" value="AutoRent Kenya Ltd"/></div>
-        <div><label class="form-label">Head Office Address</label><input class="inp" value="Westlands, Nairobi, Kenya"/></div>
-        <div><label class="form-label">Phone</label><input class="inp" value="+254 700 123 456"/></div>
-        <div><label class="form-label">M-Pesa Paybill / Till</label><input class="inp" value="522533"/></div>
-        <button class="btn btn-gold" style="margin-top:6px;" onclick="toast('Company info saved!','success')">Save Changes</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3 style="font-family:'Cinzel',serif;font-size:14px;margin-bottom:18px;display:flex;align-items:center;gap:8px;"><i data-lucide="sliders" style="width:15px;height:15px;color:var(--gold);"></i> Default Rates & Fees</h3>
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <div><label class="form-label">Security Deposit (KES)</label><input type="number" class="inp" value="15000"/></div>
-        <div><label class="form-label">Insurance Fee / day (KES)</label><input type="number" class="inp" value="500"/></div>
-        <div><label class="form-label">Late Return Fee / day (KES)</label><input type="number" class="inp" value="2500"/></div>
-        <div><label class="form-label">Mileage Limit / day (km)</label><input type="number" class="inp" value="200"/></div>
-        <div><label class="form-label">Excess Mileage Fee (KES/km)</label><input type="number" class="inp" value="25"/></div>
-        <button class="btn btn-gold" style="margin-top:6px;" onclick="toast('Rate settings saved!','success')">Save Changes</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-</div><!-- end #main -->
-
-<!-- ═══════════════════════════════════════════
-     MODALS
-═══════════════════════════════════════════ -->
-
-<!-- New Booking Modal -->
-<div class="overlay" id="newBookingModal">
-  <div class="modal">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">
-      <div>
-        <h2 style="font-family:'Cinzel',serif;font-size:18px;font-weight:700;">New Booking</h2>
-        <p style="font-size:12px;color:var(--muted);margin-top:2px;">Create a rental agreement</p>
-      </div>
-      <button onclick="closeModal('newBookingModal')" style="background:none;border:none;cursor:pointer;color:var(--muted);"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
-    </div>
-    <div class="gold-line" style="margin-bottom:20px;"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-      <div style="grid-column:span 2;"><label class="form-label">Customer</label>
-        <select class="inp"><option>Wanjiku Kamau</option><option>Otieno Mwangi</option><option>Amina Njoroge</option><option>Kamau Njoroge</option><option>Fatuma Hassan</option></select>
-      </div>
-      <div style="grid-column:span 2;"><label class="form-label">Vehicle</label>
-        <select class="inp" onchange="calcBooking()">
-          <option value="4500">Toyota Fortuner (KCA 456B) – KES 4,500/day</option>
-          <option value="2500">Toyota Corolla (KBZ 123A) – KES 2,500/day</option>
-          <option value="3500">Toyota HiAce (KDA 789C) – KES 3,500/day</option>
-          <option value="8000">Land Rover Defender (KDB 321D) – KES 8,000/day</option>
-          <option value="6000">Mercedes C-Class (KDD 888E) – KES 6,000/day</option>
-        </select>
-      </div>
-      <div><label class="form-label">Pickup Date & Time</label><input type="datetime-local" class="inp" id="bk-from" onchange="calcBooking()"/></div>
-      <div><label class="form-label">Return Date & Time</label><input type="datetime-local" class="inp" id="bk-to" onchange="calcBooking()"/></div>
-      <div><label class="form-label">With Driver?</label>
-        <select class="inp" onchange="calcBooking()"><option value="0">No Driver</option><option value="1500">Yes – KES 1,500/day</option></select>
-      </div>
-      <div><label class="form-label">Payment Method</label>
-        <select class="inp"><option>M-Pesa</option><option>Cash</option><option>Card</option><option>Bank Transfer</option></select>
-      </div>
-    </div>
-    <!-- Calculation summary -->
-    <div id="bookingSummary" style="margin-top:16px;padding:14px;background:var(--surface2);border-radius:12px;border:1px solid var(--border);display:none;">
-      <div style="font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--gold);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em;">Booking Summary</div>
-      <div style="display:flex;flex-direction:column;gap:5px;font-size:12px;">
-        <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Duration</span><span id="bk-days">—</span></div>
-        <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Daily Rate</span><span id="bk-rate">—</span></div>
-        <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Insurance (KES 500/day)</span><span id="bk-ins">—</span></div>
-        <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Driver Fee</span><span id="bk-drv">—</span></div>
-        <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Security Deposit</span><span>KES 15,000</span></div>
-        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px;padding-top:8px;border-top:1px solid var(--border);">
-          <span>Total</span><span style="color:var(--gold);" id="bk-total">—</span>
-        </div>
-      </div>
-    </div>
-    <div style="display:flex;gap:10px;margin-top:18px;">
-      <button class="btn btn-ghost" style="flex:1;" onclick="closeModal('newBookingModal')">Cancel</button>
-      <button class="btn btn-gold" style="flex:1;" onclick="confirmBooking()"><i data-lucide="check" style="width:14px;height:14px;"></i> Confirm Booking</button>
-    </div>
-  </div>
-</div>
-
-<!-- Add Vehicle Modal -->
-<div class="overlay" id="addVehicleModal">
-  <div class="modal">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">
-      <h2 style="font-family:'Cinzel',serif;font-size:18px;font-weight:700;">Add Vehicle</h2>
-      <button onclick="closeModal('addVehicleModal')" style="background:none;border:none;cursor:pointer;color:var(--muted);"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
-    </div>
-    <div class="gold-line" style="margin-bottom:20px;"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-      <div><label class="form-label">Number Plate</label><input class="inp" placeholder="e.g. KDF 001A"/></div>
-      <div><label class="form-label">Category</label><select class="inp"><option>SUV</option><option>Sedan</option><option>Van</option><option>Minibus</option><option>Luxury</option></select></div>
-      <div><label class="form-label">Make</label><input class="inp" placeholder="e.g. Toyota"/></div>
-      <div><label class="form-label">Model</label><input class="inp" placeholder="e.g. Fortuner"/></div>
-      <div><label class="form-label">Year</label><input type="number" class="inp" placeholder="2023"/></div>
-      <div><label class="form-label">Color</label><input class="inp" placeholder="e.g. Pearl White"/></div>
-      <div><label class="form-label">Daily Rate (KES)</label><input type="number" class="inp" placeholder="4500"/></div>
-      <div><label class="form-label">Fuel Type</label><select class="inp"><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select></div>
-      <div><label class="form-label">Transmission</label><select class="inp"><option>Automatic</option><option>Manual</option></select></div>
-      <div><label class="form-label">Seating Capacity</label><input type="number" class="inp" placeholder="5"/></div>
-      <div><label class="form-label">Insurance Expiry</label><input type="date" class="inp"/></div>
-      <div><label class="form-label">Next Service Date</label><input type="date" class="inp"/></div>
-    </div>
-    <div style="display:flex;gap:10px;margin-top:18px;">
-      <button class="btn btn-ghost" style="flex:1;" onclick="closeModal('addVehicleModal')">Cancel</button>
-      <button class="btn btn-gold" style="flex:1;" onclick="addVehicle()"><i data-lucide="car" style="width:14px;height:14px;"></i> Add to Fleet</button>
-    </div>
-  </div>
-</div>
-
-<!-- Add Customer Modal -->
-<div class="overlay" id="addCustomerModal">
-  <div class="modal">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">
-      <h2 style="font-family:'Cinzel',serif;font-size:18px;font-weight:700;">Add Customer</h2>
-      <button onclick="closeModal('addCustomerModal')" style="background:none;border:none;cursor:pointer;color:var(--muted);"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
-    </div>
-    <div class="gold-line" style="margin-bottom:20px;"></div>
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-        <div><label class="form-label">Full Name</label><input class="inp" placeholder="e.g. Wanjiku Kamau"/></div>
-        <div><label class="form-label">Phone (M-Pesa)</label><input class="inp" placeholder="+254 7XX XXX XXX"/></div>
-        <div><label class="form-label">National ID / Passport</label><input class="inp" placeholder="ID Number"/></div>
-        <div><label class="form-label">Email</label><input class="inp" placeholder="email@example.com"/></div>
-        <div><label class="form-label">Driving License #</label><input class="inp" placeholder="License Number"/></div>
-        <div><label class="form-label">License Expiry</label><input type="date" class="inp"/></div>
-      </div>
-      <div><label class="form-label">Address</label><input class="inp" placeholder="e.g. Kilimani, Nairobi"/></div>
-    </div>
-    <div style="display:flex;gap:10px;margin-top:18px;">
-      <button class="btn btn-ghost" style="flex:1;" onclick="closeModal('addCustomerModal')">Cancel</button>
-      <button class="btn btn-gold" style="flex:1;" onclick="addCustomer()"><i data-lucide="user-plus" style="width:14px;height:14px;"></i> Add Customer</button>
-    </div>
-  </div>
-</div>
-
-<!-- Process Return Modal -->
-<div class="overlay" id="processReturnModal">
-  <div class="modal">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">
-      <h2 style="font-family:'Cinzel',serif;font-size:18px;font-weight:700;">Process Return</h2>
-      <button onclick="closeModal('processReturnModal')" style="background:none;border:none;cursor:pointer;color:var(--muted);"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
-    </div>
-    <div class="gold-line" style="margin-bottom:20px;"></div>
-    <!-- Timeline -->
-    <div style="margin-bottom:18px;">
-      <div class="timeline-step">
-        <div class="step-dot" style="background:var(--gold);color:#0c0d10;">1</div>
-        <div><div style="font-size:13px;font-weight:600;">Booking Created</div><div style="font-size:11px;color:var(--muted);">Mar 21 – KCA 456B · Wanjiku Kamau</div></div>
-      </div>
-      <div class="timeline-step">
-        <div class="step-dot" style="background:var(--blue);color:#fff;">2</div>
-        <div><div style="font-size:13px;font-weight:600;">Vehicle Picked Up</div><div style="font-size:11px;color:var(--muted);">Mar 21 09:00 · Mileage: 43,200 km</div></div>
-      </div>
-      <div class="timeline-step">
-        <div class="step-dot" style="background:var(--surface3);color:var(--muted);border:1px solid var(--border);">3</div>
-        <div><div style="font-size:13px;font-weight:600;color:var(--muted);">Return (Today)</div><div style="font-size:11px;color:var(--muted);">Complete the form below</div></div>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
-      <div><label class="form-label">Actual Return Date</label><input type="datetime-local" class="inp"/></div>
-      <div><label class="form-label">Ending Mileage</label><input type="number" class="inp" placeholder="48,250"/></div>
-      <div><label class="form-label">Fuel Level</label><select class="inp"><option>Full</option><option>3/4</option><option>1/2</option><option>1/4</option></select></div>
-      <div><label class="form-label">Vehicle Condition</label><select class="inp"><option>Good – No damage</option><option>Minor scratches</option><option>Damage reported</option></select></div>
-    </div>
-    <div style="padding:12px;background:var(--surface2);border-radius:10px;margin-bottom:16px;font-size:12px;">
-      <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--gold);margin-bottom:8px;letter-spacing:.05em;">FINAL SETTLEMENT</div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--muted);">Rental (5 days × KES 4,500)</span><span>KES 22,500</span></div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--muted);">Insurance (5 days × KES 500)</span><span>KES 2,500</span></div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:3px;color:var(--warning);"><span>Fuel top-up</span><span>KES 2,000</span></div>
-      <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border);font-weight:700;font-size:13px;">
-        <span>Grand Total</span><span style="color:var(--gold);">KES 27,000</span>
-      </div>
-    </div>
-    <button class="btn btn-success" onclick="toast('Return processed! Vehicle now available.','success');closeModal('processReturnModal')">
-      <i data-lucide="check-circle" style="width:16px;height:16px;"></i> Complete Return
-    </button>
-  </div>
-</div>
-
 <script>
-// ══════════════════════════════════════════
-//  DATA
-// ══════════════════════════════════════════
-const vehicles = [
-  {id:1,plate:'KCA 456B',make:'Toyota',model:'Fortuner',year:2022,cat:'SUV',color:'Pearl White',rate:4500,fuel:'Diesel',trans:'Automatic',seats:7,mileage:43200,insExp:'2026-08-15',svcDue:'2026-04-05',status:'Rented',emoji:'🚙'},
-  {id:2,plate:'KBZ 123A',make:'Toyota',model:'Corolla',year:2021,cat:'Sedan',color:'Silver',rate:2500,fuel:'Petrol',trans:'Automatic',seats:5,mileage:62000,insExp:'2026-09-30',svcDue:'2026-05-01',status:'Rented',emoji:'🚗'},
-  {id:3,plate:'KDA 789C',make:'Toyota',model:'HiAce',year:2020,cat:'Van',color:'White',rate:3500,fuel:'Diesel',trans:'Manual',seats:14,mileage:88000,insExp:'2026-07-20',svcDue:'2026-06-01',status:'Rented',emoji:'🚐'},
-  {id:4,plate:'KDB 321D',make:'Land Rover',model:'Defender',year:2023,cat:'SUV',color:'Santorini Black',rate:8000,fuel:'Diesel',trans:'Automatic',seats:5,mileage:18000,insExp:'2026-12-01',svcDue:'2026-08-01',status:'Rented',emoji:'🛻'},
-  {id:5,plate:'KDD 888E',make:'Mercedes',model:'C-Class',year:2022,cat:'Luxury',color:'Obsidian Black',rate:6000,fuel:'Petrol',trans:'Automatic',seats:5,mileage:22000,insExp:'2026-10-15',svcDue:'2026-07-15',status:'Available',emoji:'🚘'},
-  {id:6,plate:'KDE 444F',make:'Nissan',model:'X-Trail',year:2021,cat:'SUV',color:'Blue',rate:3800,fuel:'Petrol',trans:'Automatic',seats:7,mileage:51000,insExp:'2026-11-20',svcDue:'2026-04-20',status:'Available',emoji:'🚙'},
-  {id:7,plate:'KDF 777G',make:'Toyota',model:'Prado',year:2023,cat:'SUV',color:'White',rate:7000,fuel:'Diesel',trans:'Automatic',seats:7,mileage:15000,insExp:'2026-12-15',svcDue:'2026-09-01',status:'Available',emoji:'🛻'},
-  {id:8,plate:'KDG 222H',make:'BMW',model:'5 Series',year:2022,cat:'Luxury',color:'Mineral Grey',rate:9000,fuel:'Petrol',trans:'Automatic',seats:5,mileage:25000,insExp:'2026-09-05',svcDue:'2026-08-15',status:'Maintenance',emoji:'🚘'},
-  {id:9,plate:'KDH 111I',make:'Toyota',model:'Vitz',year:2019,cat:'Sedan',color:'Red',rate:1800,fuel:'Petrol',trans:'Manual',seats:5,mileage:95000,insExp:'2026-06-10',svcDue:'2026-04-10',status:'Available',emoji:'🚗'},
-  {id:10,plate:'KDI 999J',make:'Toyota',model:'Noah',year:2020,cat:'Van',color:'Silver',rate:4000,fuel:'Petrol',trans:'Automatic',seats:8,mileage:72000,insExp:'2026-08-25',svcDue:'2026-05-25',status:'Available',emoji:'🚐'},
-  {id:11,plate:'KDJ 666K',make:'Mitsubishi',model:'Pajero',year:2021,cat:'SUV',color:'Burgundy',rate:5500,fuel:'Diesel',trans:'Automatic',seats:7,mileage:38000,insExp:'2026-10-30',svcDue:'2026-06-30',status:'Available',emoji:'🛻'},
-  {id:12,plate:'KDK 333L',make:'Lexus',model:'LX 570',year:2022,cat:'Luxury',color:'Ultra White',rate:12000,fuel:'Petrol',trans:'Automatic',seats:8,mileage:19000,insExp:'2026-11-01',svcDue:'2026-10-01',status:'Available',emoji:'🚘'},
-  {id:13,plate:'KDL 555M',make:'Toyota',model:'RAV4',year:2021,cat:'SUV',color:'Graphite',rate:4200,fuel:'Hybrid',trans:'Automatic',seats:5,mileage:44000,insExp:'2026-07-05',svcDue:'2026-07-05',status:'Available',emoji:'🚙'},
-  {id:14,plate:'KDM 888N',make:'Ford',model:'Ranger',year:2022,cat:'SUV',color:'Lightning Blue',rate:5000,fuel:'Diesel',trans:'Automatic',seats:5,mileage:31000,insExp:'2026-09-20',svcDue:'2026-09-20',status:'Maintenance',emoji:'🛻'},
-  {id:15,plate:'KDN 111O',make:'Toyota',model:'Hiace Minibus',year:2019,cat:'Minibus',color:'White',rate:6000,fuel:'Diesel',trans:'Manual',seats:28,mileage:110000,insExp:'2026-05-15',svcDue:'2026-05-01',status:'Available',emoji:'🚌'},
-];
-
-const customers = [
-  {id:1,name:'Wanjiku Kamau',nid:'12345678',phone:'+254 712 345 678',email:'wanjiku@gmail.com',lic:'DL-12345',licExp:'2027-06-30',location:'Westlands',rentals:5,total:185000},
-  {id:2,name:'Otieno Mwangi',nid:'23456789',phone:'+254 723 456 789',email:'otieno@gmail.com',lic:'DL-23456',licExp:'2026-09-15',location:'Eastleigh',rentals:3,total:92000},
-  {id:3,name:'Amina Njoroge',nid:'34567890',phone:'+254 734 567 890',email:'amina@gmail.com',lic:'DL-34567',licExp:'2027-03-20',location:'Karen',rentals:7,total:318000},
-  {id:4,name:'Kamau Njoroge',nid:'45678901',phone:'+254 745 678 901',email:'kamau@gmail.com',lic:'DL-45678',licExp:'2025-12-31',location:'Kikuyu',rentals:2,total:56000},
-  {id:5,name:'Fatuma Hassan',nid:'56789012',phone:'+254 756 789 012',email:'fatuma@gmail.com',lic:'DL-56789',licExp:'2028-01-10',location:'Mombasa Road',rentals:9,total:445000},
-  {id:6,name:'Peter Kiptoo',nid:'67890123',phone:'+254 767 890 123',email:'peter@gmail.com',lic:'DL-67890',licExp:'2027-08-25',location:'Kilimani',rentals:4,total:128000},
-  {id:7,name:'Grace Wambua',nid:'78901234',phone:'+254 778 901 234',email:'grace@gmail.com',lic:'DL-78901',licExp:'2026-11-05',location:'South B',rentals:1,total:27000},
-  {id:8,name:'David Ochieng',nid:'89012345',phone:'+254 789 012 345',email:'david@gmail.com',lic:'DL-89012',licExp:'2027-05-18',location:'Lavington',rentals:6,total:264000},
-  {id:9,name:'Sarah Kimani',nid:'90123456',phone:'+254 790 123 456',email:'sarah@gmail.com',lic:'DL-90123',licExp:'2028-04-22',location:'Upperhill',rentals:3,total:108000},
-  {id:10,name:'James Muthoni',nid:'01234567',phone:'+254 701 234 567',email:'james@gmail.com',lic:'DL-01234',licExp:'2026-07-14',location:'Ngong Road',rentals:2,total:74000},
-];
-
-const bookings = [
-  {id:'AR-001',cust:'Wanjiku K.',vehicle:'KCA 456B – Fortuner',pickup:'2026-03-21',ret:'2026-03-26',days:5,rate:4500,amount:27000,method:'M-Pesa',status:'active'},
-  {id:'AR-002',cust:'Otieno M.',vehicle:'KBZ 123A – Corolla',pickup:'2026-03-24',ret:'2026-03-28',days:4,rate:2500,amount:11500,method:'Cash',status:'active'},
-  {id:'AR-003',cust:'Amina N.',vehicle:'KDA 789C – HiAce',pickup:'2026-03-22',ret:'2026-04-01',days:10,rate:3500,amount:38000,method:'Bank',status:'active'},
-  {id:'AR-004',cust:'Kamau N.',vehicle:'KDB 321D – Defender',pickup:'2026-03-20',ret:'2026-03-23',days:3,rate:8000,amount:27500,method:'Card',status:'overdue'},
-  {id:'AR-005',cust:'Fatuma H.',vehicle:'KDD 888E – Merc C',pickup:'2026-03-15',ret:'2026-03-18',days:3,rate:6000,amount:22500,method:'M-Pesa',status:'completed'},
-  {id:'AR-006',cust:'Peter K.',vehicle:'KDE 444F – X-Trail',pickup:'2026-03-10',ret:'2026-03-14',days:4,rate:3800,amount:17200,method:'Cash',status:'completed'},
-  {id:'AR-007',cust:'Grace W.',vehicle:'KDF 777G – Prado',pickup:'2026-03-28',ret:'2026-04-02',days:5,rate:7000,amount:37500,method:'M-Pesa',status:'confirmed'},
-  {id:'AR-008',cust:'David O.',vehicle:'KDG 222H – BMW 5',pickup:'2026-04-01',ret:'2026-04-05',days:4,rate:9000,amount:40000,method:'Card',status:'confirmed'},
-  {id:'AR-009',cust:'Sarah K.',vehicle:'KCB 555E – Nissan',pickup:'2026-03-19',ret:'2026-03-22',days:3,rate:3200,amount:11600,method:'M-Pesa',status:'overdue'},
-];
-
-const payments = [
-  {id:'PAY-001',ref:'AR-001',cust:'Wanjiku K.',type:'Deposit',method:'M-Pesa',amount:15000,date:'2026-03-21',status:'Received'},
-  {id:'PAY-002',ref:'AR-002',cust:'Otieno M.',type:'Full Payment',method:'Cash',amount:11500,date:'2026-03-24',status:'Received'},
-  {id:'PAY-003',ref:'AR-003',cust:'Amina N.',type:'Deposit',method:'Bank',amount:15000,date:'2026-03-22',status:'Received'},
-  {id:'PAY-004',ref:'AR-005',cust:'Fatuma H.',type:'Final Settlement',method:'M-Pesa',amount:22500,date:'2026-03-18',status:'Received'},
-  {id:'PAY-005',ref:'AR-007',cust:'Grace W.',type:'Deposit',method:'M-Pesa',amount:15000,date:'2026-03-26',status:'Pending'},
-  {id:'PAY-006',ref:'AR-004',cust:'Kamau N.',type:'Full Payment',method:'Card',amount:27500,date:'2026-03-20',status:'Pending'},
-];
-
-// ══════════════════════════════════════════
-//  NAVIGATION
-// ══════════════════════════════════════════
-function go(page, el) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  const pg = document.getElementById(`page-${page}`);
-  if(pg) pg.classList.add('active');
-  if(el) el.classList.add('active');
-  // render
-  if(page==='fleet') renderFleet(vehicles);
-  if(page==='bookings') renderBookings(bookings);
-  if(page==='customers') renderCustomers();
-  if(page==='payments') renderPayments();
-  if(page==='reports') { renderMonthlyBar(); renderTopVehicles(); }
-  if(window.innerWidth <= 860) closeMob();
-}
-
-// ══════════════════════════════════════════
-//  FLEET
-// ══════════════════════════════════════════
-function renderFleet(list){
-  const grid = document.getElementById('fleetGrid');
-  if(!grid) return;
-  grid.innerHTML = '';
-  list.forEach((v,i) => {
-    const colors = {Available:'var(--success)',Rented:'var(--gold)',Maintenance:'var(--warning)',Unavailable:'var(--danger)'};
-    const pillCls = {Available:'pill-green',Rented:'pill-gold',Maintenance:'pill-yellow',Unavailable:'pill-red'};
-    const div = document.createElement('div');
-    div.className = 'vehicle-card';
-    div.style.animationDelay = `${i*.05}s`;
-    div.style.animation = 'fadeUp .4s ease backwards';
-    div.innerHTML = `
-      <div class="vehicle-thumb">
-        <span class="car-emoji">${v.emoji}</span>
-        <div class="vehicle-status-dot" style="color:${colors[v.status]};background:${colors[v.status]};"></div>
-      </div>
-      <div style="padding:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
-          <div>
-            <div style="font-family:'Cinzel',serif;font-size:13px;font-weight:600;">${v.plate}</div>
-            <div style="font-size:11px;color:var(--muted);">${v.make} ${v.model} · ${v.year}</div>
-          </div>
-          <span class="pill ${pillCls[v.status]}" style="font-size:10px;">${v.status}</span>
-        </div>
-        <div style="display:flex;gap:10px;font-size:11px;color:var(--muted);margin-bottom:10px;">
-          <span>⛽ ${v.fuel}</span><span>🪑 ${v.seats}</span><span>⚙️ ${v.trans.slice(0,4)}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);">
-          <div style="font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--gold);">KES ${v.rate.toLocaleString()}<span style="font-size:9px;color:var(--muted);font-family:'Outfit',sans-serif;">/day</span></div>
-          <button class="btn btn-ghost" style="font-size:10px;padding:5px 10px;" onclick="toast('Viewing ${v.plate}','info')">View</button>
-        </div>
-      </div>
-    `;
-    grid.appendChild(div);
-  });
-}
-
-function filterFleet(q){
-  renderFleet(vehicles.filter(v => v.plate.toLowerCase().includes(q.toLowerCase())||v.model.toLowerCase().includes(q.toLowerCase())||v.make.toLowerCase().includes(q.toLowerCase())));
-}
-function filterFleetCat(cat){
-  renderFleet(cat ? vehicles.filter(v=>v.cat===cat) : vehicles);
-}
-
-// ══════════════════════════════════════════
-//  BOOKINGS
-// ══════════════════════════════════════════
-let bkFilter = 'all';
-function renderBookings(list){
-  const tbody = document.getElementById('bookingsTable');
-  if(!tbody) return;
-  tbody.innerHTML='';
-  list.forEach((b,i)=>{
-    const sc = {active:'pill-blue',confirmed:'pill-gold',overdue:'pill-red',completed:'pill-green'};
-    const tr = document.createElement('tr');
-    tr.style.animationDelay=`${i*.04}s`;
-    tr.innerHTML=`
-      <td style="font-family:monospace;font-size:11px;color:var(--gold);">${b.id}</td>
-      <td style="font-size:12px;font-weight:500;">${b.cust}</td>
-      <td style="font-size:11px;color:var(--muted);">${b.vehicle}</td>
-      <td style="font-size:12px;">${b.pickup}</td>
-      <td style="font-size:12px;color:${b.status==='overdue'?'var(--danger)':''};">${b.ret}</td>
-      <td style="font-size:12px;">${b.days}d</td>
-      <td style="font-size:13px;font-weight:600;">KES ${b.amount.toLocaleString()}</td>
-      <td><span class="pill pill-silver" style="font-size:10px;">${b.method}</span></td>
-      <td><span class="pill ${sc[b.status]}" style="font-size:10px;">${b.status.charAt(0).toUpperCase()+b.status.slice(1)}</span></td>
-      <td>
-        <div style="display:flex;gap:5px;">
-          <button class="btn btn-ghost" style="padding:4px 8px;font-size:10px;" onclick="toast('Viewing booking ${b.id}','info')"><i data-lucide="eye" style="width:11px;height:11px;"></i></button>
-          ${b.status==='active'||b.status==='overdue'?`<button class="btn btn-gold" style="padding:4px 8px;font-size:10px;" onclick="openModal('processReturnModal')">Return</button>`:''}
-        </div>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
-  lucide.createIcons();
-}
-
-function filterBookings(status, btn){
-  document.querySelectorAll('#page-bookings .btn').forEach(b => {
-    b.className='btn btn-ghost';b.style.fontSize='12px';b.style.borderRadius='8px 8px 0 0';
-    if(b.id==='tab-overdue') b.style.color='var(--danger)';
-  });
-  btn.className='btn btn-gold';btn.style.fontSize='12px';btn.style.borderRadius='8px 8px 0 0';
-  const filtered = status==='all' ? bookings : bookings.filter(b=>b.status===status);
-  renderBookings(filtered);
-}
-
-// ══════════════════════════════════════════
-//  CUSTOMERS
-// ══════════════════════════════════════════
-function renderCustomers(){
-  const tbody = document.getElementById('customersTable');
-  if(!tbody) return;
-  tbody.innerHTML='';
-  const palette=['#c9a84c','#3b82f6','#10b981','#8b5cf6','#06b6d4','#ef4444','#f59e0b','#ec4899','#14b8a6','#a855f7'];
-  customers.forEach((c,i)=>{
-    const ini = c.name.split(' ').map(n=>n[0]).join('').slice(0,2);
-    const expiring = new Date(c.licExp) < new Date(Date.now()+90*86400000);
-    const tr=document.createElement('tr');
-    tr.style.animationDelay=`${i*.04}s`;
-    tr.innerHTML=`
-      <td><div style="display:flex;align-items:center;gap:9px;">
-        <div class="avatar" style="background:${palette[i%palette.length]}22;color:${palette[i%palette.length]};">${ini}</div>
-        <div><div style="font-weight:600;font-size:12px;">${c.name}</div><div style="font-size:10px;color:var(--muted);">${c.location}</div></div>
-      </div></td>
-      <td style="font-family:monospace;font-size:11px;color:var(--muted);">${c.nid}</td>
-      <td style="font-size:12px;">${c.phone}</td>
-      <td style="font-family:monospace;font-size:11px;">${c.lic}</td>
-      <td style="font-size:12px;color:${expiring?'var(--warning)':''};">${c.licExp} ${expiring?'⚠️':''}</td>
-      <td style="font-size:12px;">${c.rentals}</td>
-      <td style="font-weight:600;font-size:13px;color:var(--gold);">KES ${c.total.toLocaleString()}</td>
-      <td><button class="btn btn-ghost" style="padding:4px 10px;font-size:10px;" onclick="toast('Viewing ${c.name}','info')">View</button></td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-// ══════════════════════════════════════════
-//  PAYMENTS
-// ══════════════════════════════════════════
-function renderPayments(){
-  const tbody=document.getElementById('paymentsTable');
-  if(!tbody) return;
-  tbody.innerHTML='';
-  payments.forEach((p,i)=>{
-    const tr=document.createElement('tr');
-    tr.style.animationDelay=`${i*.04}s`;
-    tr.innerHTML=`
-      <td style="font-family:monospace;font-size:11px;color:var(--muted);">${p.id}</td>
-      <td style="font-family:monospace;font-size:11px;color:var(--gold);">${p.ref}</td>
-      <td style="font-size:12px;">${p.cust}</td>
-      <td><span class="pill pill-blue" style="font-size:10px;">${p.type}</span></td>
-      <td><span class="pill pill-silver" style="font-size:10px;">${p.method}</span></td>
-      <td style="font-weight:700;font-size:13px;">KES ${p.amount.toLocaleString()}</td>
-      <td style="font-size:11px;color:var(--muted);">${p.date}</td>
-      <td><span class="pill ${p.status==='Received'?'pill-green':'pill-yellow'}" style="font-size:10px;">${p.status}</span></td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-// ══════════════════════════════════════════
-//  REPORTS
-// ══════════════════════════════════════════
-function renderMonthlyBar(){
-  const el=document.getElementById('monthlyBarRep');
-  if(!el) return;
-  const vals=[620,740,810,680,920,842];
-  const max=Math.max(...vals);
-  el.innerHTML=vals.map((v,i)=>`
-    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
-      <div style="font-size:9px;color:var(--muted);">${v}K</div>
-      <div style="width:100%;height:${Math.round((v/max)*80)}px;background:linear-gradient(to top,var(--gold),var(--gold2));border-radius:3px 3px 0 0;opacity:.7;transition:all .5s;cursor:pointer;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.7'"></div>
-    </div>
-  `).join('');
-}
-
-function renderTopVehicles(){
-  const el=document.getElementById('topVehiclesRep');
-  if(!el) return;
-  const top=[
-    {plate:'KCA 456B',model:'Toyota Fortuner',rentals:28,rev:504000,emoji:'🚙'},
-    {plate:'KDF 777G',model:'Toyota Prado',rentals:24,rev:672000,emoji:'🛻'},
-    {plate:'KDA 789C',model:'Toyota HiAce',rentals:22,rev:308000,emoji:'🚐'},
-    {plate:'KDD 888E',model:'Mercedes C-Class',rentals:19,rev:342000,emoji:'🚘'},
-    {plate:'KDL 555M',model:'Toyota RAV4',rentals:17,rev:285600,emoji:'🚙'},
-  ];
-  const maxR=top[0].rentals;
-  el.innerHTML=top.map(t=>`
-    <div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-size:20px;">${t.emoji}</span>
-      <div style="flex:1;">
-        <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;">
-          <span style="font-weight:600;">${t.plate} · ${t.model}</span>
-          <span style="color:var(--muted);">${t.rentals} rentals</span>
-        </div>
-        <div class="prog-bar"><div class="prog-fill" style="width:${(t.rentals/maxR)*100}%;background:linear-gradient(to right,var(--gold),var(--gold2));"></div></div>
-      </div>
-      <span style="font-size:11px;color:var(--gold);font-weight:700;min-width:60px;text-align:right;">KES ${(t.rev/1000).toFixed(0)}K</span>
-    </div>
-  `).join('');
-}
-
-// ══════════════════════════════════════════
-//  UTILIZATION
-// ══════════════════════════════════════════
-function renderUtilization(){
-  const el=document.getElementById('utilizationList');
-  if(!el) return;
-  const data=[
-    {cat:'SUV',pct:78,color:'var(--gold)'},
-    {cat:'Luxury',pct:65,color:'#8b5cf6'},
-    {cat:'Van',pct:82,color:'var(--blue)'},
-    {cat:'Sedan',pct:54,color:'var(--cyan)'},
-    {cat:'Minibus',pct:91,color:'var(--success)'},
-  ];
-  el.innerHTML=data.map(d=>`
-    <div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-        <span>${d.cat}</span><span style="font-weight:600;color:${d.color};">${d.pct}%</span>
-      </div>
-      <div class="prog-bar"><div class="prog-fill" style="width:${d.pct}%;background:${d.color};opacity:.8;"></div></div>
-    </div>
-  `).join('');
-}
-
-// ══════════════════════════════════════════
-//  BOOKING CALCULATOR
-// ══════════════════════════════════════════
-function calcBooking(){
-  const from=document.getElementById('bk-from').value;
-  const to=document.getElementById('bk-to').value;
-  if(!from||!to) return;
-  const d1=new Date(from),d2=new Date(to);
-  if(d2<=d1){toast('Return must be after pickup','error');return;}
-  const days=Math.ceil((d2-d1)/86400000);
-  const rateEl=document.querySelector('#newBookingModal select:nth-of-type(2)');
-  const rate=parseInt(rateEl.value)||4500;
-  const drvEl=document.querySelector('#newBookingModal select:nth-of-type(3)');
-  const drv=parseInt(drvEl.value)||0;
-  const ins=500*days,drvFee=drv*days,rental=rate*days,total=rental+ins+drvFee+15000;
-  document.getElementById('bk-days').textContent=`${days} day${days>1?'s':''}`;
-  document.getElementById('bk-rate').textContent=`KES ${rate.toLocaleString()}/day`;
-  document.getElementById('bk-ins').textContent=`KES ${ins.toLocaleString()}`;
-  document.getElementById('bk-drv').textContent=drv?`KES ${drvFee.toLocaleString()}`:'—';
-  document.getElementById('bk-total').textContent=`KES ${total.toLocaleString()}`;
-  document.getElementById('bookingSummary').style.display='block';
-}
-
-function confirmBooking(){
-  closeModal('newBookingModal');
-  toast('Booking confirmed! Agreement ready to print.','success');
-}
-
-// ══════════════════════════════════════════
-//  MODALS
-// ══════════════════════════════════════════
-function openModal(id){document.getElementById(id).classList.add('open');}
-function closeModal(id){document.getElementById(id).classList.remove('open');}
-document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
-
-// ══════════════════════════════════════════
-//  TOAST
-// ══════════════════════════════════════════
-function toast(msg, type='info'){
-  const c=document.getElementById('toasts');
-  const t=document.createElement('div');
-  t.className='toast';
-  const ico={success:'✅',error:'❌',info:'ℹ️',warning:'⚠️'};
-  const bdr={success:'var(--success)',error:'var(--danger)',info:'var(--gold)',warning:'var(--warning)'};
-  t.innerHTML=`<span style="font-size:15px;">${ico[type]}</span><span style="font-size:13px;font-weight:500;">${msg}</span>`;
-  t.style.borderLeftColor=bdr[type];t.style.borderLeftWidth='3px';t.style.borderLeftStyle='solid';
-  t.onclick=()=>dismiss(t);
-  c.appendChild(t);
-  setTimeout(()=>dismiss(t),3200);
-}
-function dismiss(t){t.classList.add('out');setTimeout(()=>t.remove(),300);}
-
-// ══════════════════════════════════════════
-//  SIDEBAR TOGGLE
-// ══════════════════════════════════════════
-function toggleSidebar(){
-  if(window.innerWidth<=860){
-    document.getElementById('sidebar').classList.toggle('mob-open');
-    const o=document.getElementById('mob-overlay');
-    o.style.display=document.getElementById('sidebar').classList.contains('mob-open')?'block':'none';
-  }
-}
-function closeMob(){
-  document.getElementById('sidebar').classList.remove('mob-open');
-  document.getElementById('mob-overlay').style.display='none';
-}
-
-// ══════════════════════════════════════════
-//  ADD FUNCTIONS
-// ══════════════════════════════════════════
-function addVehicle(){closeModal('addVehicleModal');toast('Vehicle added to fleet!','success');}
-function addCustomer(){closeModal('addCustomerModal');toast('Customer registered!','success');}
-
-// ══════════════════════════════════════════
-//  INIT
-// ══════════════════════════════════════════
-window.addEventListener('DOMContentLoaded',()=>{
-  lucide.createIcons();
-  renderUtilization();
-  // Stagger metric card entrance
-  document.querySelectorAll('.metric-card').forEach((c,i)=>{
-    c.style.animation='fadeUp .45s ease backwards';
-    c.style.animationDelay=`${i*.07}s`;
-  });
-});
-</script>
-</body>
-</html>
+const $=s=>document.querySelector(s),KEY='autorent-v2',RATES={ins:500,drv:1500,late:2500,dep:15000};
+const fmt=n=>'KES '+Math.round(n).toLocaleString('en-KE'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=o=>{const d=new Date();d.setDate(d.getDate()+o);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},T=iso(0);
+const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const seed=()=>({
+v:[[1,'KCA 456B','Toyota Fortuner','SUV',4500,7,'🚙',9,140],[2,'KBZ 123A','Toyota Corolla','Sedan',2500,5,'🚗',40,200],[3,'KDA 789C','Toyota HiAce','Van',3500,14,'🚐',60,25],[4,'KDB 321D','Land Rover Defender','SUV',8000,5,'🛻',90,250],[5,'KDD 888E','Mercedes C-Class','Luxury',6000,5,'🚘',70,210],[6,'KDE 444F','Nissan X-Trail','SUV',3800,7,'🚙',20,120],[7,'KDF 777G','Toyota Prado','SUV',7000,7,'🛻',100,280],[8,'KDG 222H','BMW 5 Series','Luxury',9000,5,'🚘',5,150],[9,'KDH 111I','Toyota Vitz','Sedan',1800,5,'🚗',12,60],[10,'KDI 999J','Toyota Noah','Van',4000,8,'🚐',55,90],[11,'KDK 333L','Lexus LX 570','Luxury',12000,8,'🚘',120,330],[12,'KDN 111O','Hiace Minibus','Minibus',6000,28,'🚌',30,18]].map(a=>({id:a[0],plate:a[1],name:a[2],cat:a[3],rate:a[4],seats:a[5],emoji:a[6],svc:iso(a[7]),ins:iso(a[8]),maint:a[0]==8})),
+c:[[1,'Wanjiku Kamau','+254 712 345 678','12345678',400],[2,'Otieno Mwangi','+254 723 456 789','23456789',300],[3,'Amina Njoroge','+254 734 567 890','34567890',500],[4,'Kamau Njoroge','+254 745 678 901','45678901',45],[5,'Fatuma Hassan','+254 756 789 012','56789012',800],[6,'Peter Kiptoo','+254 767 890 123','67890123',250]].map(a=>({id:a[0],name:a[1],phone:a[2],nid:a[3],lic:iso(a[4])})),
+b:[[1,1,1,-4,0,'active',1,'M-Pesa'],[2,2,2,-3,1,'active',1,'Cash'],[3,3,3,-5,6,'active',1,'Bank'],[4,4,4,-7,-3,'active',0,'Card'],[5,6,6,-8,-5,'active',0,'M-Pesa'],[6,5,5,-14,-10,'completed',1,'M-Pesa'],[7,6,7,-30,-26,'completed',1,'Cash'],[8,3,5,3,7,'confirmed',0,'M-Pesa'],[9,5,10,5,9,'confirmed',0,'Card']].map(a=>({id:'AR-'+String(a[0]).padStart(3,'0'),c:a[1],v:a[2],from:iso(a[3]),to:iso(a[4]),status:a[5],paid:!!a[6],m:a[7],drv:0,extra:0}))});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=S&&S.v?S:seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const V=id=>S.v.find(x=>x.id==id),C=id=>S.c.find(x=>x.id==id),days=b=>Math.max(1,dd(b.from,b.to)),tot=b=>days(b)*(V(b.v).rate+RATES.ins+(b.drv?RATES.drv:0))+(b.extra||0);
+const bs=b=>b.status=='active'&&b.to<T?'overdue':b.status,late=b=>Math.max(0,dd(b.to,T));
+const vs=v=>v.maint?'Maintenance':S.b.some(b=>b.v==v.id&&b.status=='active')?'Rented':'Available';
+const col={Available:'ok',Rented:'go',Maintenance:'wn',active:'bl',confirmed:'go',overdue:'er',completed:'ok',Paid:'ok',Pending:'wn'};
+const pill=s=>`<span class="p ${col[s]}">${s[0].toUpperCase()+s.slice(1)}</span>`;
+let cur='dashboard',fc='All',bf='all';
+const pages={dashboard:['dash','Dashboard'],fleet:['car','Fleet'],bookings:['cal','Bookings'],customers:['users','Customers'],payments:['card','Payments']};
+function go(p){cur=p;$('#q').value='';$('#side').classList.remove('open');draw()}
+function draw(){const od=S.b.filter(b=>bs(b)=='overdue').length;
+$('#nav').innerHTML=Object.entries(pages).map(([k,[i,l]])=>`<button class="nav ${k==cur?'on':''}" onclick="go('${k}')"><svg class="i"><use href="#${i}"/></svg>${l}${k=='bookings'&&od?`<em>${od}</em>`:''}</button>`).join('');
+$('#app').innerHTML=`<div class="pg">${R[cur]()}</div>`;sq();scrollTo(0,0)}
+function sq(){const q=$('#q').value.toLowerCase();document.querySelectorAll('#app [data-s]').forEach(e=>e.hidden=!!q&&!e.textContent.toLowerCase().includes(q))}
+const R={
+dashboard(){const av=S.v.filter(v=>vs(v)=='Available').length,act=S.b.filter(b=>b.status=='active'),od=act.filter(b=>bs(b)=='overdue'),usable=S.v.filter(v=>!v.maint).length,rev=S.b.filter(b=>b.paid).reduce((s,b)=>s+tot(b),0);
+const al=[...od.map(b=>`<div class="al"><span>🚨</span><div><b>${V(b.v).plate}</b> is ${late(b)} day${late(b)>1?'s':''} overdue<div class="mu">${esc(C(b.c).name)} · late fee ${fmt(late(b)*RATES.late)}</div></div></div>`),
+...S.v.filter(v=>dd(T,v.svc)<=14).map(v=>`<div class="al"><span>🔧</span><div><b>${v.plate}</b> service ${dd(T,v.svc)<0?'overdue':'due in '+dd(T,v.svc)+' days'}</div></div>`),
+...S.v.filter(v=>dd(T,v.ins)<=30).map(v=>`<div class="al"><span>🛡️</span><div><b>${v.plate}</b> insurance ${dd(T,v.ins)<0?'expired':'expires in '+dd(T,v.ins)+' days'}</div></div>`),
+...S.c.filter(c=>dd(T,c.lic)<=60).map(c=>`<div class="al"><span>🪪</span><div><b>${esc(c.name)}</b> licence expires ${c.lic}</div></div>`)].join('')||'<div class="empty">Nothing needs attention.</div>';
+const cats=[...new Set(S.v.map(v=>v.cat))],cr=cats.map(k=>[k,S.b.filter(b=>V(b.v).cat==k).reduce((s,b)=>s+tot(b),0)]),mx=Math.max(1,...cr.map(x=>x[1]));
+return`<div class="hd"><div><div class="mu">${new Date().toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><h1>Good day, Daniel</h1></div></div>
+<div class="kp"><div class="card kpi hero"><span class="mu">Collected revenue</span><b>${fmt(rev)}</b><span class="mu">${S.b.filter(b=>b.paid).length} paid bookings</span></div>
+<div class="card kpi"><span class="mu">Available now</span><b style="color:var(--ok)">${av}</b><span class="mu">of ${S.v.length} vehicles</span></div>
+<div class="card kpi"><span class="mu">Active rentals</span><b style="color:var(--bl)">${act.length}</b><span class="mu">${Math.round(act.length/Math.max(1,usable)*100)}% fleet utilisation</span></div>
+<div class="card kpi"><span class="mu">Overdue returns</span><b style="color:${od.length?'var(--er)':'var(--ok)'}">${od.length}</b><span class="mu">${od.length?'Follow up today':'All on schedule'}</span></div></div>
+<div class="cols"><div class="card"><div class="row"><h3>Active rentals</h3><button class="btn sm" onclick="go('bookings')">View all</button></div><div class="tw"><table><thead><tr><th>Vehicle</th><th>Customer</th><th>Return</th><th>Status</th><th></th></tr></thead><tbody>${act.map(b=>`<tr><td>${V(b.v).emoji} <b>${V(b.v).plate}</b></td><td>${esc(C(b.c).name)}</td><td>${b.to}</td><td>${pill(bs(b))}</td><td><button class="btn sm" onclick="retM('${b.id}')">Return</button></td></tr>`).join('')||'<tr><td colspan=5 class="empty">No vehicles are out right now.</td></tr>'}</tbody></table></div></div>
+<div class="card"><h3>Needs attention</h3>${al}</div></div>
+<div class="card"><h3>Revenue by category</h3>${cr.map(([k,v])=>`<div style="margin-bottom:12px"><div class="row"><b>${k}</b><span class="mu">${fmt(v)}</span></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>`},
+fleet(){const cats=['All',...new Set(S.v.map(v=>v.cat))];
+return`<div class="hd"><div><h1>Fleet</h1><div class="mu">${S.v.length} vehicles · ${S.v.filter(v=>vs(v)=='Available').length} available</div></div><button class="btn gold" onclick="vehM()"><svg class="i"><use href="#plus"/></svg>Add vehicle</button></div>
+<div class="chips">${cats.map(c=>`<button class="chip ${c==fc?'on':''}" onclick="fc='${c}';draw()">${c}</button>`).join('')}</div>
+<div class="fg">${S.v.filter(v=>fc=='All'||v.cat==fc).map(v=>{const s=vs(v);return`<div class="card vc" data-s><div class="em">${v.emoji}</div><div class="row"><div><b>${esc(v.name)}</b><div class="mu">${esc(v.plate)} · ${v.seats} seats</div></div>${pill(s)}</div>
+<div class="row"><b style="color:var(--gold);font-size:15px">${fmt(v.rate)}<span class="mu" style="font-size:11px;font-weight:500">/day</span></b><div style="display:flex;gap:6px">${s=='Rented'?'':`<button class="btn sm" onclick="tm(${v.id})">${v.maint?'Mark ready':'Service'}</button>`}${s=='Available'?`<button class="btn sm gold" onclick="bookM(${v.id})">Book</button>`:''}</div></div></div>`}).join('')}</div>`},
+bookings(){const L=['all','active','confirmed','overdue','completed'];
+return`<div class="hd"><div><h1>Bookings</h1><div class="mu">${S.b.length} total</div></div><button class="btn gold" onclick="bookM()"><svg class="i"><use href="#plus"/></svg>New booking</button></div>
+<div class="chips">${L.map(l=>`<button class="chip ${l==bf?'on':''}" onclick="bf='${l}';draw()">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div>
+<div class="card tw" style="padding:6px"><table><thead><tr><th>Ref</th><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${[...S.b].reverse().filter(b=>bf=='all'||bs(b)==bf).map(b=>`<tr data-s><td class="mu">${b.id}</td><td><b>${esc(C(b.c).name)}</b></td><td>${V(b.v).plate}</td><td>${b.from} → ${b.to}</td><td><b>${fmt(tot(b))}</b></td><td>${pill(bs(b))}</td><td>${b.status=='confirmed'?`<button class="btn sm" onclick="pick('${b.id}')">Pick up</button>`:b.status=='active'?`<button class="btn sm gold" onclick="retM('${b.id}')">Return</button>`:''}</td></tr>`).join('')||'<tr><td colspan=7 class="empty">No bookings in this view.</td></tr>'}</tbody></table></div>`},
+customers(){return`<div class="hd"><div><h1>Customers</h1><div class="mu">${S.c.length} registered</div></div><button class="btn gold" onclick="custM()"><svg class="i"><use href="#plus"/></svg>Add customer</button></div>
+<div class="card tw" style="padding:6px"><table><thead><tr><th>Customer</th><th>Phone</th><th>National ID</th><th>Licence expiry</th><th>Rentals</th><th>Spend</th></tr></thead><tbody>${S.c.map(c=>{const bk=S.b.filter(b=>b.c==c.id),ex=dd(T,c.lic);return`<tr data-s><td><div style="display:flex;gap:9px;align-items:center"><div class="av">${esc(c.name.split(' ').map(n=>n[0]).join('').slice(0,2))}</div><b>${esc(c.name)}</b></div></td><td>${esc(c.phone)}</td><td class="mu">${esc(c.nid)}</td><td>${c.lic} ${ex<0?'<span class="p er">Expired</span>':ex<=60?'<span class="p wn">Soon</span>':''}</td><td>${bk.length}</td><td><b>${fmt(bk.reduce((s,b)=>s+tot(b),0))}</b></td></tr>`}).join('')}</tbody></table></div>`},
+payments(){const pd=S.b.filter(b=>b.paid),pe=S.b.filter(b=>!b.paid);
+return`<div class="hd"><div><h1>Payments</h1><div class="mu">Track what has been paid and what is outstanding</div></div></div>
+<div class="kp"><div class="card kpi"><span class="mu">Received</span><b style="color:var(--ok)">${fmt(pd.reduce((s,b)=>s+tot(b),0))}</b></div><div class="card kpi"><span class="mu">Outstanding</span><b style="color:var(--wn)">${fmt(pe.reduce((s,b)=>s+tot(b),0))}</b></div><div class="card kpi"><span class="mu">Deposits held</span><b>${fmt(S.b.filter(b=>b.status=='active').length*RATES.dep)}</b></div></div>
+<div class="card tw" style="padding:6px"><table><thead><tr><th>Ref</th><th>Customer</th><th>Method</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${S.b.map(b=>`<tr data-s><td class="mu">${b.id}</td><td>${esc(C(b.c).name)}</td><td>${b.m}</td><td><b>${fmt(tot(b))}</b></td><td>${pill(b.paid?'Paid':'Pending')}</td><td>${b.paid?'':`<button class="btn sm" onclick="paid('${b.id}')">Mark paid</button>`}</td></tr>`).join('')}</tbody></table></div>`}};
+/* actions */
+function toast(m){const t=document.createElement('div');t.className='ts';t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),2800)}
+function M(t,h,ok,l){$('#mt').textContent=t;$('#mb').innerHTML=h;$('#mb').oninput=null;$('#mo').textContent=l;$('#mo').onclick=ok;$('#ov').classList.add('open')}
+function X(){$('#ov').classList.remove('open')}
+$('#ov').onclick=e=>{if(e.target.id=='ov')X()};addEventListener('keydown',e=>{if(e.key=='Escape')X()});
+function theme(){const r=document.documentElement,d=(r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))=='dark';r.dataset.theme=d?'light':'dark'}
+const tm=id=>{const v=V(id);v.maint=!v.maint;save();draw();toast(v.maint?'Sent for service':'Back in the fleet')};
+const pick=id=>{const b=S.b.find(x=>x.id==id);b.status='active';save();draw();toast('Pickup recorded')};
+const paid=id=>{S.b.find(x=>x.id==id).paid=true;save();draw();toast('Payment recorded')};
+function bookM(vid){const bf_=()=>{const v=V($('#bv').value),b={v:v.id,from:$('#bf').value,to:$('#bt').value,drv:+$('#bd').value};
+const bad=!b.from||!b.to||b.to<b.from?'Return date must be on or after pickup.':v.maint?'This vehicle is in maintenance.':S.b.some(x=>x.v==v.id&&x.status!='completed'&&x.from<=b.to&&x.to>=b.from)?'This vehicle is already booked for those dates.':'';return{v,b,bad}};
+const sm=()=>{const{v,b,bad}=bf_();$('#bs').innerHTML=bad?`<span style="color:var(--er)">${bad}</span>`:`<div><span class="mu">${days(b)} day${days(b)>1?'s':''} × ${fmt(v.rate)}</span><span>${fmt(days(b)*v.rate)}</span></div><div><span class="mu">Insurance</span><span>${fmt(days(b)*RATES.ins)}</span></div>${b.drv?`<div><span class="mu">Driver</span><span>${fmt(days(b)*RATES.drv)}</span></div>`:''}<div><span class="mu">Refundable deposit</span><span>${fmt(RATES.dep)}</span></div><div class="t"><span>Total due</span><span>${fmt(tot(b)+RATES.dep)}</span></div>`};
+M('New booking',`<div class="g"><label>Customer<select id="bc">${S.c.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label><label>Vehicle<select id="bv">${S.v.map(v=>`<option value="${v.id}" ${v.id==vid?'selected':''}>${esc(v.name)} · ${fmt(v.rate)}</option>`).join('')}</select></label><label>Pickup<input type="date" id="bf" value="${T}" min="${T}"></label><label>Return<input type="date" id="bt" value="${iso(3)}" min="${T}"></label><label>Driver<select id="bd"><option value="0">No driver</option><option value="1">With driver</option></select></label><label>Payment<select id="bm"><option>M-Pesa</option><option>Cash</option><option>Card</option><option>Bank</option></select></label></div><div class="sum" id="bs"></div>`,()=>{const{b,bad}=bf_();if(bad)return toast(bad);S.b.push({...b,id:'AR-'+String(S.b.length+1).padStart(3,'0'),c:+$('#bc').value,status:b.from<=T?'active':'confirmed',paid:false,m:$('#bm').value,extra:0});save();X();draw();toast('Booking confirmed')},'Confirm booking');
+$('#mb').oninput=sm;sm()}
+function retM(id){const b=S.b.find(x=>x.id==id),lf=late(b)*RATES.late;
+const sm=()=>{const f=+$('#rf').value,d=+$('#rd').value||0;$('#rs').innerHTML=`<div><span class="mu">Booking total</span><span>${fmt(tot(b)-(b.extra||0))}</span></div><div><span class="mu">Late fee (${late(b)} days)</span><span>${fmt(lf)}</span></div><div><span class="mu">Fuel</span><span>${fmt(f)}</span></div><div><span class="mu">Damage</span><span>${fmt(d)}</span></div><div class="t"><span>Final amount</span><span>${fmt(tot(b)-(b.extra||0)+lf+f+d)}</span></div>`};
+M('Process return',`<div class="mu">${V(b.v).name} · ${esc(C(b.c).name)}</div><div class="g"><label>Fuel level<select id="rf"><option value="0">Full</option><option value="1000">¾ tank</option><option value="2000">½ tank</option><option value="3000">¼ tank</option></select></label><label>Damage charge (KES)<input type="number" id="rd" value="0" min="0"></label></div><div class="sum" id="rs"></div>`,()=>{b.extra=lf+ +$('#rf').value+(+$('#rd').value||0);b.status='completed';b.paid=true;save();X();draw();toast('Return complete. Vehicle is available.')},'Complete return');
+$('#mb').oninput=sm;sm()}
+function vehM(){M('Add vehicle',`<div class="g"><label>Number plate<input id="vp" placeholder="KDF 001A"></label><label>Name<input id="vn" placeholder="Toyota Harrier"></label><label>Category<select id="vc"><option>SUV</option><option>Sedan</option><option>Van</option><option>Minibus</option><option>Luxury</option></select></label><label>Daily rate (KES)<input type="number" id="vr" min="0"></label><label>Seats<input type="number" id="vs" value="5" min="1"></label></div>`,()=>{if(!$('#vp').value||!$('#vn').value||!(+$('#vr').value))return toast('Enter plate, name and rate');
+S.v.push({id:Date.now(),plate:$('#vp').value.toUpperCase(),name:$('#vn').value,cat:$('#vc').value,rate:+$('#vr').value,seats:+$('#vs').value||5,emoji:{SUV:'🚙',Sedan:'🚗',Van:'🚐',Minibus:'🚌',Luxury:'🚘'}[$('#vc').value],svc:iso(90),ins:iso(365),maint:false});save();X();draw();toast('Vehicle added')},'Add to fleet')}
+function custM(){M('Add customer',`<div class="g"><label>Full name<input id="cn"></label><label>Phone (M-Pesa)<input id="cp" placeholder="+254 7XX XXX XXX"></label><label>National ID<input id="ci"></label><label>Licence expiry<input type="date" id="cl" value="${iso(730)}"></label></div>`,()=>{if(!$('#cn').value||!$('#cp').value)return toast('Enter name and phone');S.c.push({id:Date.now(),name:$('#cn').value,phone:$('#cp').value,nid:$('#ci').value,lic:$('#cl').value});save();X();draw();toast('Customer added')},'Add customer')}
+draw();
+</script></body></html>
